@@ -11,6 +11,8 @@ import { assetBase } from "../../platform";
 import type { Book } from "../nl";
 
 const MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-3.5-flash";
+// 2026-11-30 확인: 이 프로젝트에서 gemini-3.5-flash-lite가 응답함(3.5-pro는 App Check 강제가 필요, 3-flash는 없음)
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
 
 export function grabFrame(video: HTMLVideoElement, maxW = 1600): HTMLCanvasElement {
   const w = video.videoWidth, h = video.videoHeight;
@@ -48,14 +50,30 @@ export async function readSpines(frame: HTMLCanvasElement): Promise<RawSpine[]> 
   const app = firebaseApp();
   if (!app) throw new Error("Firebase 설정이 없어 책등을 읽을 수 없습니다. 설정에서 firebaseConfig를 붙여 넣으세요.");
   const ai = getAI(app, { backend: new GoogleAIBackend() });
-  const model = getGenerativeModel(ai, {
-    model: MODEL,
-    generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 },
-  });
   const data = frame.toDataURL("image/jpeg", 0.88).split(",")[1];
-  const r = await model.generateContent([PROMPT, { type: "inlineData", inlineData: { data, mimeType: "image/jpeg" } }]);
-  const parsed = JSON.parse(r.response.text()) as { books?: RawSpine[] };
-  return (parsed.books || []).filter((b) => b.title && Array.isArray(b.box_2d) && b.box_2d.length === 4);
+  // 모델이 붐비면(500/503) 잠깐 기다렸다 다시 하고, 그래도 안 되면 다음 모델로 넘어간다.
+  const models = [...new Set([MODEL, ...FALLBACK_MODELS])];
+  let last: unknown = null;
+  for (const name of models) {
+    const model = getGenerativeModel(
+      ai,
+      { model: name, generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0 } },
+      { timeout: 40000 }
+    );
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await model.generateContent([PROMPT, { type: "inlineData", inlineData: { data, mimeType: "image/jpeg" } }]);
+        const parsed = JSON.parse(r.response.text()) as { books?: RawSpine[] };
+        return (parsed.books || []).filter((b) => b.title && Array.isArray(b.box_2d) && b.box_2d.length === 4);
+      } catch (e) {
+        last = e;
+        const msg = e instanceof Error ? e.message : String(e);
+        if (!/\b(500|503|429)\b|high demand|overloaded|unavailable|RESOURCE_EXHAUSTED/i.test(msg)) break; // 붐빔이 아니면 바로 다음 모델
+        await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1)));
+      }
+    }
+  }
+  throw last instanceof Error ? new Error(`AI가 지금 붐벼서 책등을 읽지 못했어요. 잠시 뒤 다시 눌러 주세요. (${last.message.slice(0, 120)})`) : new Error("책등을 읽지 못했어요.");
 }
 
 async function nlLookup(title: string, author?: string): Promise<Book | null> {
