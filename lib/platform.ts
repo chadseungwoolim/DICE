@@ -4,6 +4,9 @@
 export const APP_BUILD = process.env.NEXT_PUBLIC_APP_BUILD === "1";
 export const WEB_URL = (process.env.NEXT_PUBLIC_WEB_URL || "").replace(/\/+$/, "");
 
+/** Aₖ home. On the website "/" is the personal page (public/me), so Aₖ lives at /ak; the app keeps it at "/". */
+export const AK_HOME = APP_BUILD ? "/" : "/ak";
+
 export function isNative(): boolean {
   if (typeof window === "undefined") return false;
   const c = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;

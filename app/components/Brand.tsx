@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { secretTap } from "@/lib/lab";
+import { AK_HOME } from "@/lib/platform";
 
 /** Logo. Five quick taps open (or close) the hidden lab menu. */
 export default function Brand() {
@@ -9,7 +10,7 @@ export default function Brand() {
   return (
     <>
       <Link
-        href="/"
+        href={AK_HOME}
         className="brand"
         onClick={() => {
           const r = secretTap();

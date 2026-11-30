@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>임승우 Seungwoo Lim</title>
+<style>
+/*
+VOICE: 애플 제품 발표처럼 단정하고 큰 목소리, 한 화면에 한 문장
+IDEA: 제네시스 사이트처럼 힘을 줘야 넘어가는 풀스크린 챕터
+PICTURE: 첫 화면의 본인 사진, 이후 학교 로고만
+COLOUR and TYPE: 흰 바탕 검은 글씨, 일부 장은 반전, Helvetica Neue Bold
+LAYOUT: 100vh 고정 섹션 스택, 가운데 정렬 대형 타이포
+*/
+:root{color-scheme:light;--h:100vh}
+@supports(height:100dvh){:root{--h:100dvh}}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
+body{color:#000;font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;font-weight:700;-webkit-font-smoothing:antialiased;touch-action:none}
+#track{position:fixed;inset:0;will-change:transform;transition:transform 1.25s cubic-bezier(.77,0,.18,1)}
+#track.drag{transition:none}
+#track.back{transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+section{height:var(--h);width:100%;display:flex;align-items:center;justify-content:center;padding:6vh max(6vw,24px);overflow:hidden;position:relative}
+section.dark{background:#000;color:#fff}
+.wrap{width:100%;max-width:1200px}
+.big{font-size:clamp(44px,8.4vw,132px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+.mid{font-size:clamp(30px,4.6vw,72px);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+.sub{font-size:clamp(17px,1.7vw,24px);line-height:1.4;letter-spacing:-.01em;color:#6e6e73;font-weight:500;max-width:46ch}
+.dark .sub{color:#a1a1a6}
+section.red{background:#ea3d24;color:#fff}.red .sub{color:rgba(255,255,255,.85)}
+.cpulogo{width:min(760px,86vw);height:auto;display:block;margin:0 auto}
+.yr{font-size:clamp(15px,1.3vw,19px);letter-spacing:.02em;color:#86868b;font-weight:600;margin-bottom:2.2vh}
+.c{text-align:center}.c .sub{margin-inline:auto}
+.gap{margin-top:3vh}
+.logo{height:clamp(84px,13vh,140px);width:auto;display:block;margin:0 auto 4vh}
+.r{opacity:0;transform:translateY(40px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.on .r{opacity:1;transform:none}
+.on .r:nth-child(2){transition-delay:.15s}.on .r:nth-child(3){transition-delay:.3s}.on .r:nth-child(4){transition-delay:.45s}.on .r:nth-child(5){transition-delay:.6s}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5vw;align-items:center;width:100%;max-width:1280px}
+#type{font-size:clamp(46px,7.6vw,124px);line-height:1.05;letter-spacing:-.045em;min-height:2.2em;white-space:pre-line}
+#type::after{content:"";display:inline-block;width:.07em;height:.9em;background:#000;margin-left:.06em;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.photo{width:100%;max-height:76vh;aspect-ratio:312/400;object-fit:cover;border-radius:28px;justify-self:end}
+.name-en{margin-top:3vh}
+.stat{font-size:clamp(64px,13vw,210px);line-height:.95;letter-spacing:-.05em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6vw;text-align:left}
+.pair .yr{margin-bottom:1.2vh}
+.dim{color:#48484a}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;margin-top:7vh;padding-top:3vh;border-top:1px solid #d2d2d7}
+.trio p{font-size:clamp(17px,1.6vw,22px);line-height:1.35;letter-spacing:-.015em}
+@media(max-width:700px){
+.hero{grid-template-columns:1fr;gap:4vh;text-align:left}
+.photo{justify-self:start;max-height:44vh;width:auto;height:44vh}
+#type{min-height:2.3em}
+.pair{grid-template-columns:1fr;gap:3vh}
+.trio{grid-template-columns:1fr;gap:1.6vh;margin-top:4vh}
+}
+@media(prefers-reduced-motion:reduce){#track,.r{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="track">
+<section class="on">
+  <div class="hero">
+    <div>
+      <h1 id="type" aria-label="안녕하십니까? 임승우입니다."></h1>
+      <p class="sub name-en r">Seungwoo Lim</p>
+    </div>
+    <img class="photo r" src="/me/img/seungwoo-lim-57447637.jpg" alt="Seungwoo Lim">
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap c">
+    <p class="yr r">BORN</p>
+    <h2 class="big r">Daegu,<br>South Korea.</h2>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/saint-james-school-abe9ccc4.png" alt="Saint James School">
+    <p class="yr r">2015 — 2018</p>
+    <h2 class="big r">Montgomery,<br>Alabama.</h2>
+    <p class="sub gap r">Saint James School</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/centum-middle-school-e9e7987b.png" alt="Centum Middle School">
+    <p class="yr r">CENTUM MIDDLE SCHOOL / 2022 — 2025</p>
+    <h2 class="stat r">Top 1.486%</h2>
+    <p class="sub gap r">Graduated ranked 6th overall.</p>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/busan-il-science-high-school-2fb8fe2f.png" alt="Busan Il Science High School">
+    <p class="yr r">2025 — 2028</p>
+    <h2 class="mid r">Busan Il Science<br>High School.</h2>
+    <p class="sub gap r">Materials Science and Engineering</p>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/pukyong-national-university-7659fa92.png" alt="Pukyong National University">
+    <p class="yr r">PUKYONG NATIONAL UNIVERSITY / 2025</p>
+    <h2 class="big r">LMFP.</h2>
+    <p class="sub gap r">Development of next-generation, low-cost LMFP (lithium manganese iron phosphate) cathode materials for high-performance lithium-ion batteries.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/pukyong-national-university-7659fa92.png" alt="Pukyong National University">
+    <p class="yr r">PUKYONG NATIONAL UNIVERSITY / 2026 — NOW</p>
+    <h2 class="mid r">NCM811 + LFP.</h2>
+    <p class="sub gap r">Structural Design and Performance Evaluation of NCM811-LFP Hybrid Cathodes for Next-Generation Lithium-Ion Batteries.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/busan-il-science-high-school-2fb8fe2f.png" alt="Busan Il Science High School">
+    <p class="yr r">BUSAN IL SCIENCE HIGH SCHOOL / 2026</p>
+    <h2 class="big r">Team Virginia.</h2>
+    <p class="sub gap r">Formed Team Virginia at Busan Il Science High School.</p>
+    <p class="sub r" style="margin-top:1.4vh;color:#1d1d1f">Thermal Stabilization of Cu-Coated LiFePO₄ Cathodes: Thermoanalytical Elucidation of an Oxygen Diffusion Barrier Mechanism</p>
+  </div>
+</section>
+
+<section class="red">
+  <div class="wrap c">
+    <img class="cpulogo r" src="/me/img/cpu-chemistry-project-for-us-43cbbbd7.png" alt="CPU, Chemistry Project for Us">
+    <h2 class="mid r gap">TG-DTA. NMR. IC.</h2>
+    <p class="sub gap r">Operating analytical instruments to support peers’ research through sample analysis and material characterization.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <img class="logo r" src="/me/img/busan-il-science-high-school-2fb8fe2f.png" alt="Busan Il Science High School" style="height:clamp(64px,10vh,110px);margin-bottom:3vh">
+    <p class="yr r">STUDENT COUNCIL / 2026 — NOW</p>
+    <h2 class="stat r">President.</h2>
+    <p class="sub r" style="margin:2vh auto 0;color:#86868b">Vice President, 2025</p>
+    <div class="trio r" style="text-align:left">
+      <p>Expanded student-led clubs.</p>
+      <p>Launched the Busan Il Science High School branding project.</p>
+      <p>Improved the student living environment.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <p class="yr r">LANGUAGES</p>
+    <h2 class="big r">Korean.<br>English.</h2>
+    <p class="sub gap r">Both native-level.</p>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap c">
+    <p class="yr r">NEXT</p>
+    <h2 class="big r">Growing into<br>a future battery<br>researcher.</h2>
+  </div>
+</section>
+
+<section>
+  <div class="wrap c">
+    <h2 class="stat r">임승우.</h2>
+    <p class="mid r" style="margin-top:2vh;color:#86868b">林承禹</p>
+    <p class="sub gap r">Seungwoo Lim</p>
+  </div>
+</section>
+
+</div>
+<script>
+{
+const track=document.getElementById('track');
+const secs=[...track.children];
+let idx=0,busy=false,accum=0,lastWheel=0,quietTimer=null;
+const H=()=>window.innerHeight;
+const THRESH=280, RESIST=.22, MAXPULL=110;
+
+function place(off=0){track.style.transform=`translate3d(0,${-idx*H()+off}px,0)`}
+function go(n){
+  n=Math.max(0,Math.min(secs.length-1,n));
+  accum=0;track.classList.remove('drag','back');
+  if(n===idx){spring();return}
+  secs[idx].classList.remove('on');idx=n;busy=true;place();
+  setTimeout(()=>secs[idx].classList.add('on'),350);
+  setTimeout(()=>{busy=false},1300);
+}
+function spring(){accum=0;track.classList.remove('drag');track.classList.add('back');place()}
+
+// 휠: 일정 이상 힘을 모아야 다음 장으로
+window.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const now=performance.now();const gapT=now-lastWheel;lastWheel=now;
+  clearTimeout(quietTimer);
+  quietTimer=setTimeout(()=>{if(!busy)spring()},180);
+  if(busy)return;
+  if(gapT>400)accum=0;
+  if(Math.sign(e.deltaY)!==Math.sign(accum))accum=0;
+  accum+=e.deltaY*(e.deltaMode===1?33:1);
+  const atEdge=(accum<0&&idx===0)||(accum>0&&idx===secs.length-1);
+  if(Math.abs(accum)>THRESH&&!atEdge){go(idx+Math.sign(accum));return}
+  const pull=Math.max(-MAXPULL,Math.min(MAXPULL,-accum*RESIST))*(atEdge?.35:1);
+  track.classList.remove('back');track.classList.add('drag');place(pull);
+},{passive:false});
+
+// 터치: 손가락을 따라오다 충분히 밀면 넘어감
+let ty=null,dy=0;
+window.addEventListener('touchstart',e=>{if(busy)return;ty=e.touches[0].clientY;dy=0;track.classList.remove('back');track.classList.add('drag')},{passive:true});
+window.addEventListener('touchmove',e=>{
+  if(ty===null)return;e.preventDefault();
+  dy=e.touches[0].clientY-ty;
+  const atEdge=(dy>0&&idx===0)||(dy<0&&idx===secs.length-1);
+  place(dy*(atEdge?.15:.4));
+},{passive:false});
+window.addEventListener('touchend',()=>{
+  if(ty===null)return;ty=null;
+  if(Math.abs(dy)>H()*.16)go(idx+(dy<0?1:-1));else spring();
+});
+
+window.addEventListener('keydown',e=>{
+  if(busy)return;
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(idx+1)}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(idx-1)}
+  if(e.key==='Home')go(0);if(e.key==='End')go(secs.length-1);
+});
+window.addEventListener('resize',()=>{track.classList.add('drag');place();requestAnimationFrame(()=>track.classList.remove('drag'))});
+
+// 타이프라이터
+const el=document.getElementById('type');
+const text='안녕하십니까?\n임승우입니다.';
+let i=0;
+function tick(){
+  el.textContent=text.slice(0,i);
+  if(i<text.length){const ch=text[i];i++;setTimeout(tick,ch==='\n'?520:ch==='?'?260:150)}
+}
+setTimeout(tick,600);
+}
+</script>
+<!-- Aₖ, SHELFWORLD, ORBIT banners: full-screen on arrival (unless hidden for an hour), small in the corner after closing. -->
+<style>
+.ad-pop[hidden],.ad-corner[hidden]{display:none!important}
+.ad-pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:12px;padding:12px;background:#000;touch-action:none}
+.ad-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ad{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:10px 18px 11px;font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900;line-height:1.1;
+  color:#fff;text-align:center;text-decoration:none;border:3px solid #fff;border-radius:14px;background-size:400% 100%;
+  text-shadow:0 0 4px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;-webkit-tap-highlight-color:transparent;
+  animation:ad-slide 2.4s linear infinite,ad-pulse .8s ease-in-out infinite,ad-glow 1.6s linear infinite}
+.ad:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ad>span:not(.ad-rings){position:relative;z-index:1}
+.ad-hot{font-size:10px;letter-spacing:.2em;color:#ffe600;background:#000;padding:2px 8px;border-radius:99px;text-shadow:none;animation:ad-blink .8s steps(1,end) infinite}
+.ad-name{font-size:20px;letter-spacing:.06em}
+.ad-name sub{font-size:.55em;vertical-align:-.25em}
+.ad-sub{display:none}
+.ad-go{font-size:14px;letter-spacing:.02em}
+.ad-arrow{display:inline-block;animation:ad-nudge .8s ease-in-out infinite}
+.ad-sw{background-image:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff00,#00e1ff,#3d5bff,#c400ff,#ff004c)}
+.ad-ob{background-image:linear-gradient(90deg,#0040ff,#007aff,#5ac8fa,#fff,#5ac8fa,#007aff,#0040ff);animation-direction:normal,reverse,normal;animation-name:ad-slide,ad-pulse,ad-glow-blue}
+.ad-ak{background-image:linear-gradient(90deg,#111,#e2350d,#fff,#e2350d,#111,#e2350d,#fff,#111);animation-name:ad-slide,ad-pulse,ad-glow-red}
+.ad-rings,.ad-rings::before,.ad-rings::after{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.85);
+  transform:translate(-50%,-50%) scale(.2);animation:ad-ring 1.8s ease-out infinite;pointer-events:none}
+.ad-rings::before,.ad-rings::after{content:"";width:100%}
+.ad-rings::before{animation-delay:.6s}.ad-rings::after{animation-delay:1.2s}
+/* full-screen version */
+.ad-pop .ad{container-type:inline-size;border-width:5px;border-radius:26px;gap:1.4vh;animation-name:ad-slide,ad-pulse-big,ad-glow}
+.ad-pop .ad-ob{animation-name:ad-slide,ad-pulse-big,ad-glow-blue}
+.ad-pop .ad-ak{animation-name:ad-slide,ad-pulse-big,ad-glow-red}
+.ad-pop .ad-hot{font-size:clamp(12px,1.4vw,18px);padding:4px 14px}
+.ad-pop .ad-name{font-size:clamp(26px,12cqi,110px);letter-spacing:.03em}
+.ad-pop .ad-ak .ad-name{font-size:clamp(40px,24cqi,180px)}
+.ad-pop .ad-ob .ad-name{font-size:clamp(30px,17cqi,140px)}
+.ad-pop .ad-sub{display:block;font-size:clamp(16px,2vw,30px);letter-spacing:.2em}
+.ad-pop .ad-go{font-size:clamp(18px,2.2vw,34px);margin-top:1vh}
+.ad-actions{display:flex;justify-content:center;gap:10px;flex:none}
+.ad-actions button{height:44px;padding:0 20px;border:1px solid #fff;border-radius:0;background:#000;color:#fff;
+  font:600 14px/1 "Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo",sans-serif;letter-spacing:.04em;cursor:pointer}
+.ad-actions button:hover{background:#fff;color:#000}
+.ad-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* corner version */
+.ad-corner{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:176px}
+@media (max-width:760px),(orientation:portrait) and (max-width:1024px){
+  .ad-grid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+  .ad-pop .ad{gap:.6vh}
+}
+@media (max-width:560px){
+  .ad-corner{right:8px;bottom:8px;gap:6px;width:108px}
+  .ad-corner .ad{padding:5px 8px 6px;border-width:2px;border-radius:10px}
+  .ad-corner .ad-hot{display:none}
+  .ad-corner .ad-name{font-size:13px;letter-spacing:.02em}.ad-corner .ad-go{font-size:10px}
+}
+@keyframes ad-slide{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes ad-pulse{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.07) rotate(1.5deg)}}
+@keyframes ad-pulse-big{0%,100%{transform:scale(.985)}50%{transform:scale(1)}}
+@keyframes ad-glow{0%{box-shadow:0 0 14px 3px #ff004c,0 0 0 3px #000}25%{box-shadow:0 0 14px 3px #ffe600,0 0 0 3px #000}50%{box-shadow:0 0 14px 3px #00e1ff,0 0 0 3px #000}75%{box-shadow:0 0 14px 3px #c400ff,0 0 0 3px #000}100%{box-shadow:0 0 14px 3px #ff004c,0 0 0 3px #000}}
+@keyframes ad-glow-blue{0%,100%{box-shadow:0 0 14px 3px #007aff,0 0 0 3px #000}50%{box-shadow:0 0 18px 5px #5ac8fa,0 0 0 3px #000}}
+@keyframes ad-glow-red{0%,100%{box-shadow:0 0 14px 3px #e2350d,0 0 0 3px #000}50%{box-shadow:0 0 18px 5px #ff8a00,0 0 0 3px #000}}
+@keyframes ad-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+@keyframes ad-blink{0%{opacity:1}50%{opacity:.15}}
+@keyframes ad-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.ad,.ad-hot,.ad-arrow,.ad-rings,.ad-rings::before,.ad-rings::after{animation:none!important}}
+</style>
+<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Ak, SHELFWORLD, ORBIT 들어가기" hidden>
+  <div class="ad-grid">
+    <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기: 초저용량 사진과 영상 공유"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-sub">초저용량 사진과 영상</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+    <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기: 3D 도서관"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-sub">智能書架</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+    <a class="ad ad-ob" href="/orbit/index.html" aria-label="ORBIT 들어가기: 음악 플레이어"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-sub">음악 플레이어</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+  </div>
+  <div class="ad-actions"><button type="button" id="ad-hour">1시간 동안 안 보기</button><button type="button" id="ad-close">안 보기</button></div>
+</div>
+<div class="ad-corner" id="ad-corner" hidden>
+  <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+  <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+  <a class="ad ad-ob" href="/orbit/index.html" aria-label="ORBIT 들어가기"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+</div>
+<script>
+(function () {
+  var KEY = "sw-ad-hide-until", HOUR = 3600000;
+  var pop = document.getElementById("ad-pop"), corner = document.getElementById("ad-corner");
+  function until() { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } }
+  function open() { pop.hidden = false; corner.hidden = true; var a = pop.querySelector("a"); if (a) a.focus(); }
+  function close() { pop.hidden = true; corner.hidden = false; }
+  document.getElementById("ad-hour").addEventListener("click", function () {
+    try { localStorage.setItem(KEY, String(Date.now() + HOUR)); } catch (e) {}
+    close();
+  });
+  document.getElementById("ad-close").addEventListener("click", close);
+  // While the full-screen banners are up, the page underneath must not move.
+  window.addEventListener("keydown", function (e) {
+    if (pop.hidden) return;
+    if (e.key === "Escape") close();
+    e.stopImmediatePropagation();
+  }, true);
+  ["touchstart", "touchmove", "touchend", "wheel"].forEach(function (t) {
+    window.addEventListener(t, function (e) { if (!pop.hidden) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  });
+  ["touchstart", "touchend"].forEach(function (t) {
+    corner.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+  });
+  if (Date.now() >= until()) open(); else close();
+})();
+</script>
+
+</body>
+</html>

@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   ...(app
     ? { output: "export", trailingSlash: true, images: { unoptimized: true } }
     : {
+        async rewrites() {
+          return {
+            // The site's front page is the personal page in public/me (with banners into Aₖ, SHELFWORLD and ORBIT).
+            beforeFiles: [{ source: "/", destination: "/me/index.html" }],
+            afterFiles: [],
+            fallback: [],
+          };
+        },
         async redirects() {
           return [
             { source: "/shelfworld/index.html", destination: "/shelfworld", permanent: false },
