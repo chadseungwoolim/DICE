@@ -62,6 +62,7 @@ export default function Kiosk() {
   const [fbOk, setFbOk] = useState(false);
   const [now, setNow] = useState<Date | null>(null); // 서버에서 미리 만든 화면과 어긋나지 않게 열린 뒤에 시각을 넣는다
   const dots = useRef<HTMLCanvasElement>(null);
+  const sea = useRef<HTMLCanvasElement>(null);
   const lit = useRef<{ leds: Set<number>; center: number; start: number } | null>(null);
   const backTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const srRef = useRef<SR | null>(null);
@@ -113,6 +114,26 @@ export default function Kiosk() {
 
   const led = useCallback((c: LedCmd) => {
     sendLed(c).catch(() => {});
+  }, []);
+
+  // ---------------- 배경: 금색 3D 파도 + 튀어 오르는 캐릭터
+  useEffect(() => {
+    let w: { dispose(): void } | null = null;
+    let off = false;
+    import("@/lib/shelfworld/live/waves")
+      .then(({ createWaves }) => {
+        if (off || !sea.current) return;
+        try {
+          w = createWaves(sea.current, { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        } catch {
+          /* WebGL이 없으면 검은 배경 그대로 */
+        }
+      })
+      .catch(() => {});
+    return () => {
+      off = true;
+      w?.dispose();
+    };
   }, []);
 
   // ---------------- 화면 아래 점 줄 (책장 LED와 같은 모양)
@@ -294,6 +315,8 @@ export default function Kiosk() {
 
   return (
     <div className="gx" data-phase={phase} onClick={() => (phase === "standby" || phase === "notfound" || phase === "found" ? listen() : undefined)}>
+      <canvas ref={sea} className="gx-sea" aria-hidden="true" />
+      <div className="gx-veil" aria-hidden="true" />
       <div className="gx-top">
         <span className="gx-clock num">{hh}</span>
         <span className="gx-date">{dd}</span>
