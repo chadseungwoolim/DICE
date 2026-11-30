@@ -27,15 +27,44 @@ function makeSR(): SR | null {
 }
 const WAKE = ["책장아", "책장 아", "지능서가", "지능 서가", "서가야"];
 
-function speak(text: string) {
+// 대기 화면에서 되풀이하는 안내 음성
+export const GREETING = [
+  "안녕하세요, 지능서가입니다.",
+  "읽고자 하는 책 또는 책의 제목을 알려주면 책의 위치를 알려줍니다.",
+  "제작한 개발자들은 조현준, 박시후, 임승우입니다.",
+  "우리는 부산일과학고등학교입니다.",
+];
+const GREET_EVERY_MS = 45000;
+
+// 안내 음성이 나오는 동안과 직후 1.5초는 마이크가 그 소리를 "지능서가"로 알아듣지 않게 무시한다
+let speakingUntil = 0;
+function speak(text: string | string[], onEnd?: () => void, onSentence?: (i: number) => void) {
   try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR";
-    u.rate = 1.02;
     speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  } catch {}
+    const parts = Array.isArray(text) ? text : [text];
+    parts.forEach((t, i) => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = "ko-KR";
+      u.rate = 1.0;
+      u.onstart = () => {
+        speakingUntil = Date.now() + 60000;
+        onSentence?.(i);
+      };
+      if (i === parts.length - 1)
+        u.onend = u.onerror = () => {
+          speakingUntil = Date.now() + 1500;
+          onEnd?.();
+        };
+      speechSynthesis.speak(u);
+    });
+    speakingUntil = Date.now() + 60000;
+  } catch {
+    onEnd?.();
+  }
 }
+const hushing = () => Date.now() < speakingUntil;
+// 첫 터치는 소리 켜기(안내 음성 시작)로만 쓰고, 두 번째 터치부터 듣기
+let firstTapUsed = false;
 function load<T>(k: string): T | null {
   try {
     const s = localStorage.getItem(k);
@@ -58,6 +87,8 @@ export default function Kiosk() {
   const [cal, setCal] = useState<Calibration>(defaultCalibration());
   const [settings, setSettings] = useState(false);
   const [wake, setWake] = useState(false);
+  const [greetOn, setGreetOn] = useState(true);
+  const [greetLine, setGreetLine] = useState(-1); // 지금 읽고 있는 안내 문장 (-1: 안 읽는 중)
   const [device, setDevice] = useState<DeviceStatus | null>(null);
   const [fbOk, setFbOk] = useState(false);
   const [now, setNow] = useState<Date | null>(null); // 서버에서 미리 만든 화면과 어긋나지 않게 열린 뒤에 시각을 넣는다
@@ -233,6 +264,10 @@ export default function Kiosk() {
       return;
     }
     srRef.current?.abort();
+    try {
+      speechSynthesis.cancel();
+    } catch {}
+    setGreetLine(-1);
     srRef.current = sr;
     sr.lang = "ko-KR";
     sr.interimResults = true;
@@ -280,6 +315,7 @@ export default function Kiosk() {
       sr.interimResults = false;
       sr.onresult = (e) => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (hushing()) continue; // 안내 음성을 스스로 듣지 않게
           const t = e.results[i][0].transcript.trim();
           const w = WAKE.find((k) => t.includes(k));
           if (!w) continue;
@@ -309,12 +345,58 @@ export default function Kiosk() {
     };
   }, [wake, ask, listen]);
 
+  // ---------------- 대기 화면 안내 음성: 대기 화면에 있는 동안 45초마다 되풀이
+  useEffect(() => {
+    if (phase !== "standby" || !greetOn) {
+      setGreetLine(-1);
+      return;
+    }
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const say = () => {
+      if (!alive) return;
+      speak(
+        GREETING,
+        () => {
+          if (!alive) return;
+          setGreetLine(-1);
+          timer = setTimeout(say, GREET_EVERY_MS);
+        },
+        (i) => alive && setGreetLine(i)
+      );
+    };
+    timer = setTimeout(say, 2500);
+    // 브라우저는 사람이 화면을 한 번 누르기 전에는 소리를 막는다: 첫 터치 때 바로 한 번 읽는다
+    const unlock = () => {
+      if (!speechSynthesis.speaking) {
+        clearTimeout(timer);
+        say();
+      }
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", unlock);
+      try {
+        speechSynthesis.cancel();
+      } catch {}
+    };
+  }, [phase, greetOn]);
+
   const online = !!device?.t && Date.now() - device.t < 70000;
   const hh = !now ? "" : now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
   const dd = !now ? "" : now.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
   return (
-    <div className="gx" data-phase={phase} onClick={() => (phase === "standby" || phase === "notfound" || phase === "found" ? listen() : undefined)}>
+    <div className="gx" data-phase={phase} onClick={() => {
+        if (phase === "standby" && greetOn && !firstTapUsed) {
+          firstTapUsed = true;
+          return;
+        }
+        firstTapUsed = true;
+        if (phase === "standby" || phase === "notfound" || phase === "found") listen();
+      }}>
       <canvas ref={sea} className="gx-sea" aria-hidden="true" />
       <div className="gx-veil" aria-hidden="true" />
       <div className="gx-top">
@@ -347,6 +429,7 @@ export default function Kiosk() {
               ))}
             </h1>
             <p className="gx-sub">찾는 책 이름을 말씀해 주세요</p>
+            <p className="gx-greet" aria-live="polite">{greetLine >= 0 ? GREETING[greetLine] : ""}</p>
             <p className="gx-hint">{wake ? "“책장아” 하고 부르거나 화면을 누르세요" : "화면을 누르고 말하세요"}</p>
           </div>
         )}
@@ -400,6 +483,8 @@ export default function Kiosk() {
           fbOk={fbOk}
           wake={wake}
           setWake={setWake}
+          greetOn={greetOn}
+          setGreetOn={setGreetOn}
           onBooks={keepBooks}
           onCal={keepCal}
           onAsk={(t) => {
@@ -423,6 +508,8 @@ function Settings(p: {
   fbOk: boolean;
   wake: boolean;
   setWake: (v: boolean) => void;
+  greetOn: boolean;
+  setGreetOn: (v: boolean) => void;
   onBooks: (b: ShelfBook[]) => void;
   onCal: (c: Calibration) => void;
   onAsk: (t: string) => void;
@@ -593,6 +680,9 @@ function Settings(p: {
         </details>
         <label className="gx-check">
           <input type="checkbox" checked={p.wake} onChange={(e) => p.setWake(e.target.checked)} /> “책장아” 하고 부르면 듣기 (항상 듣기)
+        </label>
+        <label className="gx-check">
+          <input type="checkbox" checked={p.greetOn} onChange={(e) => p.setGreetOn(e.target.checked)} /> 대기 화면에서 안내 음성 되풀이 (45초마다)
         </label>
       </section>
 
