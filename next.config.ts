@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
             { source: "/shelfworld/index.html", destination: "/shelfworld", permanent: false },
             // ORBIT is a prebuilt static app in public/orbit; its assets are relative to /orbit/index.html.
             { source: "/orbit", destination: "/orbit/index.html", permanent: false },
+            // The site moved to seungwoolim.org. Pages on the old address go to the same path there.
+            // /api and /models stay on the old address too, because installed app builds still call them.
+            {
+              source: "/:path((?!api/|models/).*)",
+              has: [{ type: "host", value: "imecodice.vercel.app" }],
+              destination: "https://seungwoolim.org/:path",
+              permanent: true,
+            },
           ];
         },
         async headers() {
