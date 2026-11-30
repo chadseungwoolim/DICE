@@ -42,8 +42,34 @@ function Orbit({ big }: { big?: boolean }) {
   );
 }
 
+// 실물 智能書架: 책장 앞 폰 화면(/kiosk). 작은 창(팝업)으로 열고, 막히면 그냥 이동.
+function Live({ big }: { big?: boolean }) {
+  return (
+    <a
+      className={big ? "sw-ad sw-ad-big lv-ad" : "sw-ad lv-ad"}
+      href="/kiosk"
+      target="jineung-kiosk"
+      aria-label="智能書架 실물 책장 열기: 카메라, 음성, LED"
+      onClick={(e) => {
+        e.preventDefault();
+        const w = window.open("/kiosk", "jineung-kiosk", "popup,width=430,height=900");
+        if (!w) location.href = "/kiosk";
+        else w.focus();
+      }}
+    >
+      <span className="lv-leds" aria-hidden="true" />
+      <span className="sw-ad-hot" aria-hidden="true">★ LIVE ★</span>
+      <span className="sw-ad-name">智能書架</span>
+      {big && <span className="sw-ad-sub">말하면 반짝</span>}
+      <span className="sw-ad-go">
+        열기 <span className="sw-ad-arrow" aria-hidden="true">▶▶</span>
+      </span>
+    </a>
+  );
+}
+
 /**
- * SHELFWORLD and ORBIT banners. Loud on purpose, unlike the rest of the site.
+ * SHELFWORLD, ORBIT and 智能書架 LIVE banners. Loud on purpose, unlike the rest of the site.
  * They show as a big centred popup when the home page opens (unless hidden for an hour),
  * and stay as small corner banners after it is closed.
  */
@@ -76,11 +102,12 @@ export default function ShelfworldAd() {
 
   if (popup) {
     return (
-      <div className="sw-pop" role="dialog" aria-modal="true" aria-label="SHELFWORLD, ORBIT 안내" onClick={() => setPopup(false)}>
+      <div className="sw-pop" role="dialog" aria-modal="true" aria-label="SHELFWORLD, ORBIT, 智能書架 안내" onClick={() => setPopup(false)}>
         <div className="sw-pop-box" onClick={(e) => e.stopPropagation()}>
           <div className="sw-pop-ads">
             <Shelfworld big linkRef={enter} />
             <Orbit big />
+            <Live big />
           </div>
           <div className="sw-pop-actions">
             <button type="button" onClick={hideHour}>1시간 동안 안 보기</button>
@@ -93,6 +120,7 @@ export default function ShelfworldAd() {
 
   return (
     <div className="sw-corner">
+      <Live />
       <Orbit />
       <Shelfworld />
     </div>

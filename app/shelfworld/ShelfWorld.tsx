@@ -291,6 +291,20 @@ export default function ShelfWorld() {
             </div>
           </form>
 
+          <a
+            className="link sw-kiosk"
+            href="/kiosk"
+            target="jineung-kiosk"
+            onClick={(e) => {
+              e.preventDefault();
+              const w = window.open("/kiosk", "jineung-kiosk", "popup,width=430,height=900");
+              if (!w) location.href = "/kiosk";
+              else w.focus();
+            }}
+          >
+            실물 책장 화면 열기 (카메라, 음성, LED) ↗
+          </a>
+
           {err && <div className="err sw-pad-x">{err}</div>}
 
           {sel && (

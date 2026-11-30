@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "shelf": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "$path": {
+      ".read": "$path.beginsWith('shelf_')",
+      ".write": "$path.beginsWith('shelf_')"
+    }
+  }
+}

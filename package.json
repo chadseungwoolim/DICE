@@ -10,7 +10,8 @@
     "app:build": "node scripts/build-app.mjs",
     "app:sync": "node scripts/build-app.mjs && npx cap sync android",
     "app:open": "npx cap open android",
-    "test:shelfworld": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-shelfworld.mjs"
+    "test:shelfworld": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-shelfworld.mjs",
+    "test:shelflive": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-shelflive.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
@@ -27,7 +28,8 @@
     "next": "16.3.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "firebase": "^13.4.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.2",

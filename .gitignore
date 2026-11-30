@@ -27,3 +27,6 @@ next-env.d.ts
 
 # release builds copied to the project root
 /*.apk
+
+# ESP32 Wi-Fi 비밀번호
+firmware/jineungseoga_esp32/secrets.h
