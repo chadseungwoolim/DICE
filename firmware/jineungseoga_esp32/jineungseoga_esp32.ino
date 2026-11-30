@@ -572,7 +572,7 @@ static void netTask(void*) {
         Serial.println("[wifi] 연결됨, 설정 모드 끝");
       } else if (haveCreds && millis() - lastTry > 30000) {
         lastTry = millis();
-        if (WiFi.status() != WL_IDLE_STATUS) WiFi.disconnect(false, false);  // 설정 화면(AP)은 유지하고 이전 시도만 끊음
+        WiFi.disconnect(false, false); vTaskDelay(pdMS_TO_TICKS(150));  // 설정 화면(AP)은 유지하고 이전 시도만 끊음
         wifiConnect();
       }
       vTaskDelay(pdMS_TO_TICKS(5));
