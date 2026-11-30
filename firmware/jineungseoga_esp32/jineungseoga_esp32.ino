@@ -37,8 +37,10 @@ static int slot = 0;
 
 static inline bool railAnode(int r) {
   if (r == 4) return board3Anode;
-  return r == 1 || r == 3;
+  return RAIL_ANODE[r];
 }
+// 안 쓰는 줄: 양극 줄은 LOW, 음극 줄은 HIGH로 확실히 눌러 둔다(띄워 두면 옆 줄 LED가 같이 켜질 수 있음)
+static inline void railOff(int r) { gpio_set_level((gpio_num_t)RAIL_PINS[r], railAnode(r) ? 0 : 1); }
 static inline int ledAt(int r, int c) {
   int n = RAIL_FIRST[r] + c;
   return n < NLED ? n : 0;
@@ -63,7 +65,7 @@ static bool slotLit(int s) {
 }
 
 static void scanTick(void*) {
-  for (int r = 0; r < RAIL_COUNT; r++) gpio_set_direction((gpio_num_t)RAIL_PINS[r], GPIO_MODE_INPUT);  // 가림: 전부 끊고
+  for (int r = 0; r < RAIL_COUNT; r++) railOff(r);  // 가림: 전부 끄고
   int s = slot;
   if (!fixedSlots) {
     for (int k = 0; k < SLOTS; k++) {
@@ -88,7 +90,6 @@ static void scanTick(void*) {
   if (!any) return;
   delayMicroseconds(55);  // 새 밝기가 PWM 한 주기(50us) 뒤에 적용되므로 기다린 뒤 줄을 연다
   gpio_set_level((gpio_num_t)RAIL_PINS[r], an ? 1 : 0);
-  gpio_set_direction((gpio_num_t)RAIL_PINS[r], GPIO_MODE_OUTPUT);
 }
 
 static void scanTask(void*) {
@@ -110,7 +111,8 @@ static void scanTask(void*) {
 
 static void setupLeds() {
   for (int r = 0; r < RAIL_COUNT; r++) {
-    pinMode(RAIL_PINS[r], INPUT);
+    pinMode(RAIL_PINS[r], OUTPUT);
+    railOff(r);
     gpio_set_drive_capability((gpio_num_t)RAIL_PINS[r], GPIO_DRIVE_CAP_3);  // 줄 하나가 LED 여러 개 전류를 맡으므로 최대 구동
   }
   for (int c = 0; c < 10; c++) {

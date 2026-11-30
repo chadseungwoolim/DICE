@@ -33,16 +33,14 @@
 // 열(column) 1~10: 각 열 선이 같은 번호 LED들(1↔11↔21↔31↔42 ...)을 묶는다
 static const uint8_t COL_PINS[10] = {21, 22, 23, 25, 26, 27, 32, 33, 19, 4};
 
-// 공통 줄(rail). K = 음극(-) 공통: 줄 LOW + 열 HIGH 이면 켜짐
-//                A = 양극(+) 공통: 줄 HIGH + 열 LOW 이면 켜짐
-// LED 1~10  : GPIO 13 (-줄)   LED 11~20 : GPIO 14 (+줄)
-// LED 21~30 : GPIO 5  (-줄)   LED 31~40 : GPIO 16 (+줄)
-// LED 42~51 : GPIO 17 (3번 보드 전원줄)
+// 공통 줄(rail). 2026-11-30 실물 시험 코드(모든 줄 HIGH + 열 LOW = 켜짐)에서 정상 동작이 확인되어
+// 다섯 줄 모두 양극(+) 공통으로 맞춘다. 안 쓰는 줄은 LOW로 눌러 두고, 꺼진 열은 HIGH로 둔다.
+// LED 1~10 : GPIO 13   LED 11~20 : GPIO 14   LED 21~30 : GPIO 5   LED 31~40 : GPIO 16   LED 42~51 : GPIO 17
 #define RAIL_COUNT 5
 static const uint8_t RAIL_PINS[RAIL_COUNT]  = {13, 14, 5, 16, 17};
 static const uint8_t RAIL_FIRST[RAIL_COUNT] = {1, 11, 21, 31, 42};   // 그 줄의 첫 LED 번호 (열 1)
-// 3번 보드 전원줄이 + 쪽에 꽂혀 있으면 true, - 쪽이면 false.
-// 모르면 시리얼 모니터에서 'p' 를 눌러 바꿔 보고 맞는 쪽으로 고정한다.
+// 줄마다 true = 양극(+) 공통(줄 HIGH + 열 LOW 이면 켜짐), false = 음극(-) 공통.
+static const bool RAIL_ANODE[RAIL_COUNT] = {true, true, true, true, true};
 #define BOARD3_ANODE_COMMON true
 
 // 책장 위에서 왼쪽→오른쪽 LED 순서 (대기 애니메이션용). 번호 순서와 다르면 여기만 고친다.
