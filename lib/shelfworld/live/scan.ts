@@ -10,7 +10,7 @@ import { normalizeTitle, similarity, type ShelfBook } from "./match";
 import { assetBase } from "../../platform";
 import type { Book } from "../nl";
 
-const MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.NEXT_PUBLIC_GEMINI_MODEL || "gemini-3.8-flash";
 
 export function grabFrame(video: HTMLVideoElement, maxW = 1600): HTMLCanvasElement {
   const w = video.videoWidth, h = video.videoHeight;
