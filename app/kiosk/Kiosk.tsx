@@ -667,7 +667,7 @@ function Settings(p: {
   }, [p.books, grid, slot]);
 
   async function scan() {
-    if (!video.current || !cam || !isShelfGrid(p.cal) || draft || picking) return;
+    if (!video.current || !cam || draft || picking) return;
     setBusy(true);
     setMsg("책등을 읽는 중 (10~20초)");
     try {
@@ -792,7 +792,7 @@ function Settings(p: {
         </div>
         <p className="gx-note">폰을 정면에 고정하고 책장 양끝과 LED 줄이 함께 나오게 맞추세요. 책을 옮기면 다시 스캔하세요. 카메라나 LED 줄을 옮기면 양끝부터 다시 지정하세요.</p>
         <div className="gx-btns">
-          <button disabled={busy || !cam || !!draft || !!picking || !isShelfGrid(p.cal)} onClick={scan}>
+          <button disabled={busy || !cam || !!draft || !!picking} onClick={scan}>
             책장 스캔 (책등 읽기)
           </button>
           <button disabled={busy || !cam} onClick={() => { setPicking("left"); setMsg("LED 줄을 기준으로 책장의 왼쪽 끝을 누르세요."); }}>
