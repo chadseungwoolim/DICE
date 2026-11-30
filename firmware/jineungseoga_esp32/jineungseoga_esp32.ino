@@ -16,8 +16,9 @@
 #include "driver/gpio.h"
 #include "esp_arduino_version.h"
 #include "config.h"
+#include "shelf_types.h"  // Cmd, Mode (아두이노가 자동으로 만드는 함수 선언보다 먼저 와야 해서 따로 둠)
 
-#define NLED 52  // 번호 1..51 그대로 쓰려고 52칸
+// NLED(52칸, LED 번호 1..51 그대로 씀)는 shelf_types.h
 #define HALVES (SPLIT_HALVES ? 2 : 1)
 #define SLOTS (RAIL_COUNT * HALVES)
 #define SLOT_US (SPLIT_HALVES ? 500 : 1000)
@@ -29,7 +30,6 @@
 volatile uint16_t level[NLED];      // 0..256, LED 번호로
 volatile bool fixedSlots = true;    // true: 모든 칸을 같은 시간씩 (밝기 일정), false: 켜진 칸만 (더 밝음)
 volatile bool board3Anode = BOARD3_ANODE_COMMON;
-static esp_timer_handle_t scanTimer;
 static int slot = 0;
 
 static inline bool railAnode(int r) {
@@ -88,6 +88,23 @@ static void scanTick(void*) {
   gpio_set_direction((gpio_num_t)RAIL_PINS[r], GPIO_MODE_OUTPUT);
 }
 
+static void scanTask(void*) {
+  int64_t next = esp_timer_get_time();
+  int64_t lastYield = next;
+  for (;;) {
+    scanTick(nullptr);
+    next += SLOT_US;
+    while (esp_timer_get_time() < next) {
+    }
+    int64_t now = esp_timer_get_time();
+    if (now - lastYield > 16000) {  // 16ms마다 1틱 쉬어서 loop()(애니메이션, 시리얼)가 돌게 한다
+      lastYield = now;
+      vTaskDelay(1);
+      next = esp_timer_get_time();
+    }
+  }
+}
+
 static void setupLeds() {
   for (int r = 0; r < RAIL_COUNT; r++) {
     pinMode(RAIL_PINS[r], INPUT);
@@ -102,21 +119,11 @@ static void setupLeds() {
 #endif
     colWrite(c, 0);
   }
-  esp_timer_create_args_t a = {};
-  a.callback = scanTick;
-  a.name = "led_scan";
-  esp_timer_create(&a, &scanTimer);
-  esp_timer_start_periodic(scanTimer, SLOT_US);
+  // Wi-Fi가 쓰는 코어 0을 비워 두려고, 멀티플렉싱은 코어 1의 전용 작업에서 시간을 재며 돌린다
+  xTaskCreatePinnedToCore(scanTask, "led_scan", 4096, nullptr, 2, nullptr, 1);
 }
 
 // ---------------------------------------------------------------- 명령
-enum Mode { M_IDLE, M_FIND, M_SOLO, M_ALL, M_OFF, M_CHASE };
-struct Cmd {
-  Mode mode = M_IDLE;
-  bool target[NLED] = {};
-  int solo = 0;
-  uint32_t seq = 0;
-};
 static Cmd pending;
 static volatile bool hasPending = false;
 static portMUX_TYPE cmdMux = portMUX_INITIALIZER_UNLOCKED;
@@ -449,7 +456,8 @@ static void wifiConnect() {
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     return;
   }
-  int n = WiFi.scanNetworks();
+  delay(200);
+  int n = WiFi.scanNetworks(false, true);
   for (int i = 0; i < n; i++) {
     if (WiFi.BSSIDstr(i).equalsIgnoreCase(WIFI_BSSID) || WiFi.SSID(i) == WIFI_BSSID) {
       Serial.printf("[wifi] %s (%s, ch %d) 연결 중\n", WiFi.SSID(i).c_str(), WiFi.BSSIDstr(i).c_str(), WiFi.channel(i));
@@ -459,6 +467,7 @@ static void wifiConnect() {
     }
   }
   Serial.printf("[wifi] %s 를 못 찾음 (주변 %d개)\n", WIFI_BSSID, n);
+  for (int i = 0; i < n; i++) Serial.printf("  - %s  %s  ch%d  %ddBm\n", WiFi.SSID(i).c_str(), WiFi.BSSIDstr(i).c_str(), WiFi.channel(i), WiFi.RSSI(i));
   WiFi.scanDelete();
 }
 
