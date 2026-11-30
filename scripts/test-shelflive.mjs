@@ -28,6 +28,43 @@ test("책 아래 LED", () => {
   assert.deepEqual(M.ledsUnder(0.801, 0.805, cal), [41 + 0 === 41 ? 42 : 41]); // 41번은 없어 42번
 });
 
+const grid = {
+  kind: "shelf-grid",
+  left: { x: 0.125, y: 0.8 },
+  right: { x: 0.875, y: 0.84 },
+  slots: [...M.LED_NUMBERS],
+};
+
+test("영상 주변의 검은 여백을 책장 좌표에서 제외한다", () => {
+  assert.equal(M.cameraPointAt({ x: 160, y: 20 }, 320, 320, 1600, 800), null);
+  assert.deepEqual(M.cameraPointAt({ x: 80, y: 200 }, 320, 320, 1600, 800), { x: 0.25, y: 0.75 });
+  assert.equal(M.cameraPointAt({ x: 10, y: 80 }, 320, 160, 800, 1600), null);
+  assert.deepEqual(M.cameraPointAt({ x: 160, y: 80 }, 320, 160, 800, 1600), { x: 0.5, y: 0.5 });
+});
+
+test("카메라에서 책장 양끝 사이를 50등분하고 실제 LED 번호를 사용한다", () => {
+  assert.equal(M.gridSlotAt(0.124, grid), -1);
+  assert.equal(M.gridSlotAt(0.125, grid), 0);
+  assert.equal(M.gridSlotAt(0.875, grid), 49);
+  assert.equal(M.gridSlotAt(0.876, grid), -1);
+  for (let i = 0; i < 50; i++) {
+    const x = 0.125 + (i + 0.5) * 0.75 / 50;
+    assert.deepEqual(M.ledsUnder(x - 0.004, x + 0.004, grid), [M.LED_NUMBERS[i]]);
+  }
+});
+
+test("책을 옮기고 다시 스캔하면 같은 보정으로 새 칸을 찾는다", () => {
+  const changed = { ...grid, slots: M.assignGridLed(grid.slots, 0, 42) };
+  assert.deepEqual(M.ledsUnder(0.126, 0.132, changed), [42]);
+  assert.deepEqual(M.ledsUnder(0.477, 0.483, changed), [24]);
+  assert.equal(changed.slots[40], 1);
+  assert.equal(grid.slots[40], 42);
+  const gap = { ...changed, slots: M.assignGridLed(changed.slots, 0, 0) };
+  assert.deepEqual(M.ledsUnder(0.126, 0.132, gap), []);
+  assert.deepEqual(M.ledsUnder(0.05, 0.1, gap), []);
+  assert.equal(M.assignGridLed(gap.slots, 0, 41), gap.slots);
+});
+
 const shelf = [
   "기계는 어떻게 생각하고 학습하는가", "모두의 딥러닝 개정3판", "모두의 딥러닝 개정2판", "C++ 프로그래밍", "모던 웹 디자인을 위한 HTML5+CSS3 입문",
   "파이썬으로 배우는 창의적 프로그래밍", "장벽의 시대", "파이썬으로 배우는 알고리즘 트레이닝", "도깨비의 춤", "구글 신은 모든 것을 알고 있다",

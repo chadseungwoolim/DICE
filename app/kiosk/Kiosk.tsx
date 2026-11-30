@@ -3,11 +3,10 @@
 //   대기 화면 → 누르거나 "책장아" 하고 부르면 듣기 → 말한 책을 책장에서 찾아 ESP32로 그 자리 LED 반짝
 //   오른쪽 위 ⚙ : Firebase 연결, 카메라 스캔(책등 읽기), LED 자동 보정, LED 시험, 책 목록 고치기
 import { useCallback, useEffect, useRef, useState } from "react";
-import { completeCalibration, defaultCalibration, LED_NUMBERS, linearCalibration, spokenPosition, type Calibration } from "@/lib/shelfworld/live/ledmap";
+import { assignGridLed, cameraPointAt, defaultCalibration, gridSlotAt, isShelfGrid, LED_NUMBERS, spokenPosition, type ShelfCalibration, type ShelfGrid } from "@/lib/shelfworld/live/ledmap";
 import { matchBooks, type ShelfBook } from "@/lib/shelfworld/live/match";
 import { currentConfig, loadShelf, parseConfig, saveConfig, saveShelf, sendLed, storedConfig, watchDevice, type DeviceStatus, type LedCmd } from "@/lib/shelfworld/live/firebase";
-import { grabFrame, readSpines, relight, toShelf } from "@/lib/shelfworld/live/scan";
-import { autoCalibrate } from "@/lib/shelfworld/live/calibrate";
+import { grabFrame, readSpines, toShelf } from "@/lib/shelfworld/live/scan";
 import { findAt, idleAt } from "@/lib/shelfworld/live/idle";
 
 type Phase = "standby" | "listening" | "thinking" | "found" | "notfound";
@@ -84,7 +83,7 @@ export default function Kiosk() {
   const [heard, setHeard] = useState("");
   const [result, setResult] = useState<{ books: ShelfBook[]; say: string } | null>(null);
   const [books, setBooks] = useState<ShelfBook[]>([]);
-  const [cal, setCal] = useState<Calibration>(defaultCalibration());
+  const [cal, setCal] = useState<ShelfCalibration>(defaultCalibration());
   const [settings, setSettings] = useState(false);
   const [wake, setWake] = useState(false);
   const [greetOn, setGreetOn] = useState(true);
@@ -105,7 +104,7 @@ export default function Kiosk() {
   useEffect(() => {
     setFbOk(!!currentConfig());
     const b = load<ShelfBook[]>("jineung.books");
-    const c = load<Calibration>("jineung.cal");
+    const c = load<ShelfCalibration>("jineung.cal");
     if (b) setBooks(b);
     if (c) setCal(c);
     let stop = () => {};
@@ -116,7 +115,7 @@ export default function Kiosk() {
           if (rb) setBooks(rb);
         }
         if (!c) {
-          const rc = await loadShelf<Calibration>("calibration");
+          const rc = await loadShelf<ShelfCalibration>("calibration");
           if (rc) setCal(rc);
         }
         stop = await watchDevice(setDevice);
@@ -137,7 +136,7 @@ export default function Kiosk() {
     store("jineung.books", b);
     saveShelf("books", b).catch(() => {});
   }, []);
-  const keepCal = useCallback((c: Calibration) => {
+  const keepCal = useCallback((c: ShelfCalibration) => {
     setCal(c);
     store("jineung.cal", c);
     saveShelf("calibration", c).catch(() => {});
@@ -237,16 +236,16 @@ export default function Kiosk() {
         backTimer.current = setTimeout(goStandby, 9000);
         return;
       }
-      const groups = m.books.map((b) => b.leds).filter((g) => g.length);
+      const groups = m.books.flatMap((b) => b.leds?.length ? [b.leds] : []);
       const all = new Set(groups.flat());
       const idx = m.books.map((b) => shelf.indexOf(b));
       const centers = m.books.map((b) => (b.x0 + b.x1) / 2);
       lit.current = { leds: all, center: centers.reduce((s, x) => s + x, 0) / centers.length, start: performance.now() };
-      led({ mode: "find", groups });
+      led(groups.length ? { mode: "find", groups } : { mode: "off" });
       const say =
         m.books.length === 1
-          ? `${m.books[0].title}, ${spokenPosition(idx[0], shelf.length)} 책이에요. 불을 켰어요.`
-          : `${m.books.length}권을 찾았어요. 불이 켜진 곳을 보세요.`;
+          ? `${m.books[0].title}, ${spokenPosition(idx[0], shelf.length)} 책이에요.${groups.length ? " 불을 켰어요." : " 이 위치에 지정된 LED가 없어요."}`
+          : `${m.books.length}권을 찾았어요.${groups.length ? ` 그중 ${groups.length}권의 위치에 불을 켰어요.` : " 이 위치들에 지정된 LED가 없어요."}`;
       setResult({ books: m.books, say });
       setPhase("found");
       speak(say);
@@ -502,7 +501,7 @@ export default function Kiosk() {
 // ================================================================ 설정
 function Settings(p: {
   books: ShelfBook[];
-  cal: Calibration;
+  cal: ShelfCalibration;
   device: DeviceStatus | null;
   online: boolean;
   fbOk: boolean;
@@ -511,7 +510,7 @@ function Settings(p: {
   greetOn: boolean;
   setGreetOn: (v: boolean) => void;
   onBooks: (b: ShelfBook[]) => void;
-  onCal: (c: Calibration) => void;
+  onCal: (c: ShelfCalibration) => void;
   onAsk: (t: string) => void;
   led: (c: LedCmd) => void;
   onClose: () => void;
@@ -522,33 +521,94 @@ function Settings(p: {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [cfgText, setCfgText] = useState(() => (storedConfig() ? JSON.stringify(storedConfig(), null, 1) : ""));
-  const [first, setFirst] = useState(() => Math.round((p.cal[1] ?? 0.05) * 1000) / 10);
-  const [last, setLast] = useState(() => Math.round((p.cal[51] ?? 0.95) * 1000) / 10);
+  const [draft, setDraft] = useState<ShelfGrid | null>(null);
+  const [picking, setPicking] = useState<"left" | "right" | null>(null);
+  const [slot, setSlot] = useState(0);
   const [typed, setTyped] = useState("");
-  const stopRef = useRef({ stop: false });
+  const grid = draft ?? (isShelfGrid(p.cal) ? p.cal : null);
+  const ready = !!grid && grid.right.x > grid.left.x && !picking;
 
-  // 카메라
+  function cameraClick(e: React.MouseEvent<HTMLDivElement>) {
+    const v = video.current;
+    if (!cam || busy || !v?.videoWidth) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const point = cameraPointAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, rect.width, rect.height, v.videoWidth, v.videoHeight);
+    if (!point) return;
+    if (picking === "left") {
+      setDraft({ kind: "shelf-grid", left: point, right: point, slots: grid?.slots ?? [...LED_NUMBERS] });
+      setPicking("right");
+      setMsg("같은 LED 줄에서 책장의 오른쪽 끝을 누르세요.");
+    } else if (picking === "right" && grid) {
+      if (point.x - grid.left.x < 0.05) {
+        setMsg("오른쪽 끝을 왼쪽 끝보다 오른쪽으로 충분히 떨어진 곳에 찍어 주세요.");
+        return;
+      }
+      setDraft({ ...grid, right: point });
+      setPicking(null);
+      setSlot(0);
+      setMsg("칸을 고르고 그 자리의 LED 번호를 지정하세요.");
+    } else if (grid) {
+      const selected = gridSlotAt(point.x, grid);
+      if (selected >= 0) setSlot(selected);
+    }
+  }
+
+  // 카메라: 폰/태블릿은 뒷면 카메라, 맥북/노트북은 있는 카메라 아무거나. 목록에서 고를 수도 있다.
+  const [cams, setCams] = useState<{ id: string; label: string }[]>([]);
+  const [camId, setCamId] = useState<string>(() => load<string>("jineung.camId") || "");
   useEffect(() => {
     let stream: MediaStream | null = null;
     let off = false;
+    const tries: MediaStreamConstraints[] = camId
+      ? [{ video: { deviceId: { exact: camId }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }]
+      : [];
+    tries.push(
+      { video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+      { video: true, audio: false }
+    );
     (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-        if (off) return stream.getTracks().forEach((t) => t.stop());
-        if (video.current) {
-          video.current.srcObject = stream;
-          await video.current.play();
-          setCam(true);
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setMsg("이 브라우저에서는 카메라를 쓸 수 없어요. https 주소를 Chrome으로 열어 주세요 (앱 안 브라우저는 막힐 수 있어요).");
+        return;
+      }
+      let lastErr = "";
+      for (const c of tries) {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia(c);
+          break;
+        } catch (e) {
+          lastErr = e instanceof Error ? e.name : String(e);
+          stream = null;
+          if (lastErr === "NotAllowedError" || lastErr === "SecurityError") break;
         }
-      } catch {
-        setMsg("카메라를 열지 못했어요. 브라우저에서 카메라 권한을 허용해 주세요.");
+      }
+      if (!stream) {
+        const why: Record<string, string> = {
+          NotAllowedError: "카메라 권한이 거부됐어요. 주소창 자물쇠 → 권한 → 카메라 허용 (맥: 시스템 설정 → 개인정보 보호 → 카메라에서 Chrome 켜기)",
+          NotFoundError: "카메라를 찾지 못했어요. 카메라가 연결돼 있는지 확인하세요.",
+          NotReadableError: "다른 앱(줌, 팀즈, 카메라 앱 등)이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 여세요.",
+          OverconstrainedError: "고른 카메라를 열 수 없어요. 아래 목록에서 다른 카메라를 고르세요.",
+          SecurityError: "이 화면(앱 안 브라우저 등)에서는 카메라가 막혀 있어요. Chrome에서 직접 여세요.",
+        };
+        setMsg(`카메라를 열지 못했어요 (${lastErr}). ${why[lastErr] || ""}`);
+        return;
+      }
+      if (off) return stream.getTracks().forEach((t) => t.stop());
+      try {
+        const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+        setCams(list.map((d, i) => ({ id: d.deviceId, label: d.label || `카메라 ${i + 1}` })));
+      } catch {}
+      if (video.current) {
+        video.current.srcObject = stream;
+        await video.current.play().catch(() => {});
+        setCam(true);
       }
     })();
     return () => {
       off = true;
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [camId]);
 
   // 카메라 위에 책 상자와 LED 위치 그리기
   useEffect(() => {
@@ -570,67 +630,70 @@ function Settings(p: {
       g.lineWidth = 1.5;
       g.font = "11px sans-serif";
       p.books.forEach((b, i) => {
+        if (!b.leds?.length) return;
         g.strokeStyle = "rgba(255,170,90,0.9)";
         g.strokeRect(ox + b.x0 * vw, oy + vh * 0.08, (b.x1 - b.x0) * vw, vh * 0.74);
         g.fillStyle = "rgba(255,210,160,0.95)";
         g.fillText(String(i + 1), ox + b.x0 * vw + 3, oy + vh * 0.08 + 12);
       });
-      g.fillStyle = "rgba(120,220,255,0.95)";
-      for (const n of LED_NUMBERS) {
-        const x = p.cal[n];
-        if (x === undefined) continue;
+      if (grid) {
+        const gx = (u: number) => ox + (grid.left.x + u * (grid.right.x - grid.left.x)) * vw;
+        const gy = (u: number) => oy + (grid.left.y + u * (grid.right.y - grid.left.y)) * vh;
+        g.fillStyle = "#7df2ff";
+        g.strokeStyle = "#7df2ff";
         g.beginPath();
-        g.arc(ox + x * vw, oy + vh * 0.9, 2.2, 0, Math.PI * 2);
+        g.moveTo(gx(0), gy(0));
+        g.lineTo(gx(1), gy(1));
+        g.stroke();
+        for (let i = 0; i <= grid.slots.length; i++) {
+          const u = i / grid.slots.length;
+          g.fillRect(gx(u) - 0.5, gy(u) - 5, 1, 10);
+        }
+        const u = (slot + 0.5) / grid.slots.length;
+        const label = `${slot + 1}칸 · LED ${grid.slots[slot] || "-"}`;
+        const labelX = Math.max(0, Math.min(W - g.measureText(label).width - 8, gx(u) - 22));
+        const labelY = Math.max(15, gy(u) - 12);
+        g.fillStyle = "#102230";
+        g.fillRect(labelX, labelY - 13, g.measureText(label).width + 8, 17);
+        g.fillStyle = "#7df2ff";
+        g.fillText(label, labelX + 4, labelY);
+        g.beginPath();
+        g.arc(gx(u), gy(u), 4, 0, Math.PI * 2);
         g.fill();
       }
     };
     draw();
     return () => cancelAnimationFrame(raf);
-  }, [p.books, p.cal]);
+  }, [p.books, grid, slot]);
 
   async function scan() {
-    if (!video.current || !cam) return;
+    if (!video.current || !cam || !isShelfGrid(p.cal) || draft || picking) return;
     setBusy(true);
     setMsg("책등을 읽는 중 (10~20초)");
     try {
       const raw = await readSpines(grabFrame(video.current));
       setMsg(`${raw.length}권을 읽었어요. 국립중앙도서관에서 분류번호를 찾는 중`);
       const shelf = await toShelf(raw, p.cal, (d, t) => setMsg(`국립중앙도서관 확인 ${d}/${t}`));
+      if (!shelf.length) {
+        setMsg("책등을 찾지 못했어요. 양끝과 책등이 잘 보이게 맞춘 뒤 다시 스캔하세요.");
+        return;
+      }
       p.onBooks(shelf);
-      setMsg(`${shelf.length}권 저장. 틀린 제목은 아래 목록에서 고칠 수 있어요.`);
+      const unassigned = shelf.filter((book) => !book.leds.length).length;
+      setMsg(`${shelf.length}권 저장. ${unassigned ? `${unassigned}권은 지정된 LED가 없는 위치예요.` : "틀린 제목은 아래 목록에서 고칠 수 있어요."}`);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "책등을 읽지 못했어요.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
-  async function calibrate() {
-    if (!video.current || !cam) return;
-    if (!p.online) {
-      setMsg("책장(ESP32)이 연결되어 있지 않아요. 전원과 Wi-Fi를 확인하세요.");
-      return;
-    }
-    setBusy(true);
-    stopRef.current = { stop: false };
-    try {
-      const r = await autoCalibrate(
-        video.current,
-        (n, i, t, hit) => setMsg(`LED 보정 ${i}/${t}  (${n}번 ${hit ? "찾음" : "못 찾음"})  방을 조금 어둡게 하면 잘 됩니다`),
-        stopRef.current
-      );
-      p.onCal(r.cal);
-      p.onBooks(relight(p.books, r.cal));
-      setMsg(`보정 끝: ${r.found}/50개 찾음${r.fixed.length ? `, ${r.fixed.length}개는 직선으로 채움` : ""}${r.ordered ? "" : "  (LED가 번호 순서대로 놓이지 않은 것 같아요)"}`);
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "보정 실패");
-    }
-    setBusy(false);
-  }
-
-  function manual(f: number, l: number) {
-    const c = linearCalibration(f / 100, l / 100);
-    p.onCal(c);
-    p.onBooks(relight(p.books, c));
+  function saveGrid() {
+    if (!grid || !ready) return;
+    p.onCal(grid);
+    p.onBooks(p.books.map((book) => ({ ...book, leds: [] })));
+    setDraft(null);
+    setMsg("LED 칸을 저장했어요. 현재 책 위치를 기록하려면 책장 스캔을 누르세요.");
   }
 
   function editBook(i: number, patch: Partial<ShelfBook>) {
@@ -653,6 +716,11 @@ function Settings(p: {
           Firebase <span className={p.fbOk ? "ok" : "bad"}>{p.fbOk ? "설정됨" : "설정 필요"}</span>
           &nbsp; 책장 ESP32 <span className={p.online ? "ok" : "bad"}>{p.online ? `연결됨 ${p.device?.ip ?? ""} (${p.device?.rssi ?? "?"} dBm)` : "연결 안 됨"}</span>
         </p>
+        {!p.online && (
+          <p className="gx-note">
+            ESP32 연결 방법: ESP32를 켜고 1분쯤 기다리면 ESP32가 직접 Wi-Fi <b>JINEUNG-SHELF</b>를 엽니다. 폰으로 그 Wi-Fi에 연결하면 설정 화면이 뜨고(안 뜨면 주소창에 192.168.4.1), 거기서 집/학교 Wi-Fi(2.4GHz)를 고르고 비밀번호를 넣으면 끝입니다. 연결되면 여기 표시가 “연결됨”으로 바뀝니다.
+          </p>
+        )}
         <details open={!p.fbOk}>
           <summary>firebaseConfig 붙여 넣기</summary>
           <p className="gx-note">Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹 앱)에 있는 const firebaseConfig = {"{ ... }"} 부분을 통째로 붙여 넣으세요.</p>
@@ -698,40 +766,63 @@ function Settings(p: {
 
       <section>
         <h3>카메라</h3>
-        <div className="gx-cam">
+        {cams.length > 1 && (
+          <label className="gx-range">
+            사용할 카메라
+            <select
+              value={camId}
+              onChange={(e) => {
+                setCam(false);
+                setCamId(e.target.value);
+                store("jineung.camId", e.target.value);
+              }}
+            >
+              <option value="">자동 (뒷면 카메라 우선)</option>
+              {cams.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="gx-cam" onClick={cameraClick} style={cam ? { cursor: "crosshair" } : undefined}>
           <video ref={video} playsInline muted />
-          <canvas ref={over} />
+          <canvas ref={over} aria-hidden="true" style={{ pointerEvents: "none" }} />
         </div>
-        <p className="gx-note">폰을 책장 정면에 고정하고 책 전체와 아래 LED 줄이 함께 보이게 맞추세요. 폰 위치가 바뀌면 보정과 스캔을 다시 하세요.</p>
+        <p className="gx-note">폰을 정면에 고정하고 책장 양끝과 LED 줄이 함께 나오게 맞추세요. 책을 옮기면 다시 스캔하세요. 카메라나 LED 줄을 옮기면 양끝부터 다시 지정하세요.</p>
         <div className="gx-btns">
-          <button disabled={busy || !cam} onClick={scan}>
+          <button disabled={busy || !cam || !!draft || !!picking || !isShelfGrid(p.cal)} onClick={scan}>
             책장 스캔 (책등 읽기)
           </button>
-          <button disabled={busy || !cam} onClick={calibrate}>
-            LED 자동 보정
+          <button disabled={busy || !cam} onClick={() => { setPicking("left"); setMsg("LED 줄을 기준으로 책장의 왼쪽 끝을 누르세요."); }}>
+            책장 양끝 지정
           </button>
-          {busy && <button onClick={() => (stopRef.current.stop = true)}>중단</button>}
+          {(draft || picking) && <button disabled={busy} onClick={() => { setDraft(null); setPicking(null); setSlot(0); setMsg("편집을 취소했어요."); }}>편집 취소</button>}
         </div>
-        {msg && <p className="gx-msg">{msg}</p>}
-        <details>
-          <summary>수동 보정 (첫 LED와 마지막 LED의 화면 위치)</summary>
-          <label className="gx-range">
-            1번 LED {first.toFixed(1)}%
-            <input type="range" min={0} max={100} step={0.5} value={first} onChange={(e) => setFirst(Number(e.target.value))} onPointerUp={() => manual(first, last)} />
-          </label>
-          <label className="gx-range">
-            51번 LED {last.toFixed(1)}%
-            <input type="range" min={0} max={100} step={0.5} value={last} onChange={(e) => setLast(Number(e.target.value))} onPointerUp={() => manual(first, last)} />
-          </label>
-          <button
-            onClick={() => {
-              const r = completeCalibration(p.cal);
-              p.onCal(r.cal);
-            }}
-          >
-            보정값 정리
-          </button>
-        </details>
+        {grid && ready && (
+          <>
+            <p className="gx-note">왼쪽부터 {grid.slots.length}등분했어요. 영상이나 목록에서 칸을 고르세요. 이미 쓰인 번호를 고르면 두 칸의 번호를 교환해요.</p>
+            <div className="gx-btns">
+              <label>
+                위치{" "}
+                <select aria-label="책장 칸 선택" disabled={busy} value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
+                  {grid.slots.map((n, i) => <option key={i} value={i}>{i + 1}칸 · {n ? `LED ${n}` : "빈 칸"}</option>)}
+                </select>
+              </label>
+              <label>
+                LED{" "}
+                <select aria-label="이 칸의 LED 번호" disabled={busy} value={grid.slots[slot]} onChange={(e) => setDraft({ ...grid, slots: assignGridLed(grid.slots, slot, Number(e.target.value)) })}>
+                  <option value={0}>빈 칸</option>
+                  {LED_NUMBERS.map((n) => <option key={n} value={n}>{n}번</option>)}
+                </select>
+              </label>
+              <button disabled={busy || !p.online || !grid.slots[slot]} onClick={() => p.led({ mode: "solo", led: grid.slots[slot] })}>선택 LED 시험</button>
+              <button disabled={busy || !draft} onClick={saveGrid}>칸 배치 저장</button>
+            </div>
+          </>
+        )}
+        {msg && <p className="gx-msg" role="status">{msg}</p>}
       </section>
 
       <section>
@@ -742,9 +833,9 @@ function Settings(p: {
             <li key={b.id}>
               <input value={b.title} onChange={(e) => editBook(i, { title: e.target.value })} aria-label={`${i + 1}번째 책 제목`} />
               <span className="gx-meta">
-                {b.classNo || "분류 없음"} / LED {b.leds.join(", ") || "-"}
+                {b.classNo || "분류 없음"} / LED {b.leds?.join(", ") || "-"}
               </span>
-              <button onClick={() => p.led({ mode: "find", groups: [b.leds] })}>켜기</button>
+              <button disabled={!b.leds?.length} onClick={() => p.led({ mode: "find", groups: [b.leds] })}>켜기</button>
               <button onClick={() => p.onBooks(p.books.filter((_, k) => k !== i))}>삭제</button>
             </li>
           ))}

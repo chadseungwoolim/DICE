@@ -5,7 +5,7 @@
 //   3. 보정값으로 책 아래 LED 번호를 정한다
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from "firebase/ai";
 import { firebaseApp } from "./firebase";
-import { ledsUnder, type Calibration } from "./ledmap";
+import { ledsUnder, type ShelfCalibration } from "./ledmap";
 import { normalizeTitle, similarity, type ShelfBook } from "./match";
 import { assetBase } from "../../platform";
 import type { Book } from "../nl";
@@ -82,8 +82,10 @@ async function nlLookup(title: string, author?: string): Promise<Book | null> {
 }
 
 /** 책등 목록 → ShelfBook. onProgress로 국립중앙도서관 확인 진행을 알린다 */
-export async function toShelf(raw: RawSpine[], cal: Calibration, onProgress?: (done: number, total: number) => void): Promise<ShelfBook[]> {
-  const sorted = [...raw].sort((a, b) => a.box_2d[1] - b.box_2d[1]);
+export async function toShelf(raw: RawSpine[], cal: ShelfCalibration, onProgress?: (done: number, total: number) => void): Promise<ShelfBook[]> {
+  const sorted = raw
+    .filter((r) => r.box_2d.every(Number.isFinite) && r.box_2d[3] > r.box_2d[1])
+    .sort((a, b) => a.box_2d[1] - b.box_2d[1]);
   const out: ShelfBook[] = sorted.map((r, i) => {
     const x0 = Math.max(0, Math.min(1, r.box_2d[1] / 1000)), x1 = Math.max(0, Math.min(1, r.box_2d[3] / 1000));
     return { id: `s${Date.now().toString(36)}${i}`, title: r.title.trim(), author: r.author?.trim() || "", publisher: r.publisher?.trim() || "", x0, x1, leds: ledsUnder(x0, x1, cal) };
@@ -105,6 +107,6 @@ export async function toShelf(raw: RawSpine[], cal: Calibration, onProgress?: (d
   return out;
 }
 
-export function relight(books: ShelfBook[], cal: Calibration): ShelfBook[] {
+export function relight(books: ShelfBook[], cal: ShelfCalibration): ShelfBook[] {
   return books.map((b) => ({ ...b, leds: ledsUnder(b.x0, b.x1, cal) }));
 }

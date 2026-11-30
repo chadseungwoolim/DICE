@@ -53,9 +53,13 @@ static const uint8_t PHYS_ORDER[] = {
   0, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
 };
 
-// 한 GPIO에 동시에 흐르는 전류를 줄이려고 한 줄을 열 1~5, 6~10 두 번에 나눠 켠다 (권장: 1)
-#define SPLIT_HALVES 1
+// 1이면 한 줄을 열 1~5, 6~10 두 번에 나눠 켠다 (전류는 적지만 어두움). 0이면 한 번에 켜서 더 밝다.
+#define SPLIT_HALVES 0
 // LED 밝기 상한 (0~255). 저항이 없거나 너무 밝으면 낮춘다.
 #define MAX_LEVEL 255
+// 대기 불빛 밝기 배율 (1.0 = 원래, 클수록 밝음)
+#define IDLE_GAIN 2.2f
+// 감마 (작을수록 중간 밝기가 더 밝게 보임)
+#define GAMMA 1.7f
 // 책 찾기 불빛이 꺼지고 대기 애니메이션으로 돌아가는 시간 (ms)
 #define FIND_TIMEOUT_MS 45000

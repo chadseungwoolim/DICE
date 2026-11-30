@@ -720,3 +720,4 @@ table.t tr[data-hl="1"] td { background: var(--faint); }
 .gx-veil { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(70% 45% at 50% 46%, rgba(5, 5, 5, 0.55), transparent 70%), linear-gradient(180deg, rgba(5, 5, 5, 0.75) 0%, transparent 28%, transparent 70%, rgba(5, 5, 5, 0.6) 100%); }
 .gx-greet { min-height: 2.8em; max-width: 86vw; font-size: 15px; line-height: 1.5; letter-spacing: 0.04em; color: #ffe2bd; text-shadow: 0 0 12px rgba(0, 0, 0, 0.9); transition: opacity 0.6s ease; }
 .gx-greet:empty { opacity: 0; }
+.gx-set select { font: inherit; color: #f6efe7; background: #17130f; border: 1px solid #3a2f25; border-radius: 8px; padding: 9px 12px; }

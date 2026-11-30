@@ -11,6 +11,9 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <WebServer.h>
+#include <DNSServer.h>
+#include <Preferences.h>
 #include <ArduinoJson.h>
 #include "esp_timer.h"
 #include "driver/gpio.h"
@@ -244,7 +247,7 @@ static void render() {
   switch (cur.mode) {
     case M_IDLE:
       fixedSlots = true;
-      for (int n = 1; n < NLED; n++) goal[n] = posOf[n] >= 0 ? idleAt(posOf[n], t) : 0;
+      for (int n = 1; n < NLED; n++) goal[n] = posOf[n] >= 0 ? idleAt(posOf[n], t) * IDLE_GAIN : 0;
       break;
     case M_FIND: {
       if (now - modeStart > FIND_TIMEOUT_MS) {
@@ -281,8 +284,8 @@ static void render() {
       tau = 0;
       break;
     case M_ALL:
-      fixedSlots = true;
-      for (int n = 1; n < NLED; n++) goal[n] = posOf[n] >= 0 ? 0.8f : 0;
+      fixedSlots = false;
+      for (int n = 1; n < NLED; n++) goal[n] = posOf[n] >= 0 ? 1.0f : 0;
       break;
     case M_OFF:
       for (int n = 0; n < NLED; n++) out[n] = 0;
@@ -449,8 +452,81 @@ static bool openStream() {
   return false;
 }
 
-// 이름(SSID)이 있으면 이름으로, 없으면 주변을 검색해서 MAC 주소(BSSID)가 같은 공유기에 연결
+// ---------------- Wi-Fi 설정 화면 (코드 수정 없이 연결)
+// 저장된 Wi-Fi로 3번 연결에 실패하거나 저장된 게 없으면 ESP32가 직접 "JINEUNG-SHELF" Wi-Fi를 연다.
+// 폰으로 그 Wi-Fi에 붙으면 설정 화면이 뜨고(안 뜨면 192.168.4.1), 거기서 Wi-Fi를 고르고 비밀번호를 넣으면 저장 후 재시작.
+#define PORTAL_SSID "JINEUNG-SHELF"
+static Preferences prefs;
+static String savedSsid, savedPass;
+static WebServer* web = nullptr;
+static DNSServer* dns = nullptr;
+static bool portal = false;
+static String portalList;
+
+static String htmlEsc(const String& s) {
+  String o;
+  for (char c : s) {
+    if (c == '<') o += "&lt;";
+    else if (c == '>') o += "&gt;";
+    else if (c == '"') o += "&quot;";
+    else if (c == '&') o += "&amp;";
+    else o += c;
+  }
+  return o;
+}
+
+static void startPortal() {
+  if (portal) return;
+  portal = true;
+  WiFi.disconnect();
+  int n = WiFi.scanNetworks(false, true);
+  portalList = "";
+  for (int i = 0; i < n && i < 20; i++) {
+    String s = WiFi.SSID(i);
+    if (!s.length()) continue;
+    portalList += "<button type=button onclick=\"document.getElementById('s').value=this.dataset.s\" data-s=\"" + htmlEsc(s) + "\">" + htmlEsc(s) + " <small>" + String(WiFi.RSSI(i)) + "dBm</small></button>";
+  }
+  WiFi.scanDelete();
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.softAP(PORTAL_SSID);
+  dns = new DNSServer();
+  dns->start(53, "*", WiFi.softAPIP());
+  web = new WebServer(80);
+  web->on("/", []() {
+    web->send(200, "text/html; charset=utf-8",
+              "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>智能書架 Wi-Fi</title>"
+              "<style>body{font-family:sans-serif;background:#111;color:#f6efe7;padding:20px;max-width:480px;margin:auto}"
+              "button,input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:12px;font-size:16px;border-radius:10px;border:1px solid #555;background:#222;color:#fff;text-align:left}"
+              "input[type=submit]{background:#e9c9a2;color:#111;text-align:center;font-weight:bold}small{color:#aaa}</style>"
+              "<h2>智能書架 Wi-Fi 연결</h2><p>2.4GHz Wi-Fi만 됩니다. 아래에서 고르거나 이름을 직접 쓰세요.</p>" +
+                  portalList +
+                  "<form method=post action=/save><input id=s name=s placeholder='Wi-Fi 이름' required><input name=p type=password placeholder='비밀번호'>"
+                  "<input type=submit value='저장하고 연결'></form>");
+  });
+  web->on("/save", HTTP_POST, []() {
+    prefs.putString("ssid", web->arg("s"));
+    prefs.putString("pass", web->arg("p"));
+    web->send(200, "text/html; charset=utf-8",
+              "<meta name=viewport content='width=device-width,initial-scale=1'><body style='font-family:sans-serif;background:#111;color:#fff;padding:20px'>"
+              "<h2>저장했어요</h2><p>ESP32가 다시 켜지며 그 Wi-Fi에 연결합니다. 폰 Wi-Fi를 원래대로 바꾸세요.</p>");
+    delay(1500);
+    ESP.restart();
+  });
+  web->onNotFound([]() {
+    web->sendHeader("Location", "http://192.168.4.1/");
+    web->send(302, "text/plain", "");
+  });
+  web->begin();
+  Serial.println("[wifi] 설정 모드: 폰에서 Wi-Fi 'JINEUNG-SHELF'에 연결하세요 (화면이 안 뜨면 192.168.4.1)");
+}
+
+// 저장된 Wi-Fi → config의 이름(SSID) → MAC 주소(BSSID) 순서로 연결
 static void wifiConnect() {
+  if (savedSsid.length()) {
+    Serial.printf("[wifi] 저장된 %s 연결 중\n", savedSsid.c_str());
+    WiFi.begin(savedSsid.c_str(), savedPass.c_str());
+    return;
+  }
   if (strlen(WIFI_SSID)) {
     Serial.printf("[wifi] %s 연결 중\n", WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -473,22 +549,49 @@ static void wifiConnect() {
 
 static void netTask(void*) {
   restTls.setInsecure();
+  prefs.begin("wifi", false);
+  savedSsid = prefs.getString("ssid", "");
+  savedPass = prefs.getString("pass", "");
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
-  wifiConnect();
+  bool haveCreds = savedSsid.length() || strlen(WIFI_SSID) || strlen(WIFI_BSSID);
+  if (haveCreds) wifiConnect();
+  else startPortal();
   uint32_t lastBeat = 0, lastData = 0, lastTry = millis();
+  int fails = 0;
   String ev, line;
   for (;;) {
+    if (portal) {
+      dns->processNextRequest();
+      web->handleClient();
+      if (haveCreds && WiFi.status() == WL_CONNECTED) {  // 그사이 원래 Wi-Fi가 살아나면 설정 화면 닫기
+        WiFi.softAPdisconnect(true);
+        WiFi.mode(WIFI_STA);
+        portal = false;
+        fails = 0;
+        Serial.println("[wifi] 연결됨, 설정 모드 끝");
+      } else if (haveCreds && millis() - lastTry > 30000) {
+        lastTry = millis();
+        wifiConnect();
+      }
+      vTaskDelay(pdMS_TO_TICKS(5));
+      continue;
+    }
     if (WiFi.status() != WL_CONNECTED) {
       stream.stop();
       if (millis() - lastTry > 15000) {
         lastTry = millis();
+        if (++fails >= 3) {
+          startPortal();
+          continue;
+        }
         WiFi.disconnect();
         wifiConnect();
       }
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;
     }
+    fails = 0;
     if (String(FIREBASE_API_KEY).startsWith("여기에") && strlen(FIREBASE_AUTH) == 0) {  // 아직 설정 안 함
       vTaskDelay(pdMS_TO_TICKS(2000));
       continue;
@@ -562,6 +665,13 @@ static void serialCommand() {
     else if (k == 'a') c.mode = M_ALL;
     else if (k == 'o') c.mode = M_OFF;
     else if (k == 'i') c.mode = M_IDLE;
+    else if (k == 'w') {  // 저장된 Wi-Fi 지우고 설정 화면으로
+      prefs.remove("ssid");
+      prefs.remove("pass");
+      Serial.println("저장된 Wi-Fi를 지웠어요. 다시 시작합니다.");
+      delay(300);
+      ESP.restart();
+    }
     else if (k == 'p') {
       board3Anode = !board3Anode;
       Serial.printf("3번 보드 극성: %s\n", board3Anode ? "+ 공통" : "- 공통");
@@ -590,7 +700,7 @@ static void serialCommand() {
 // ----------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
-  for (int i = 0; i < 256; i++) gammaT[i] = (uint8_t)(powf(i / 255.0f, 2.2f) * 255 + 0.5f);
+  for (int i = 0; i < 256; i++) gammaT[i] = (uint8_t)(powf(i / 255.0f, GAMMA) * 255 + 0.5f);
   for (int n = 0; n < NLED; n++) posOf[n] = -1;
   for (int i = 0; i < P; i++)
     if (PHYS_ORDER[i]) posOf[PHYS_ORDER[i]] = P > 1 ? float(i) / (P - 1) : 0.5f;
@@ -598,7 +708,7 @@ void setup() {
   Cmd c;
   beginMode(c);
   xTaskCreatePinnedToCore(netTask, "net", 12288, nullptr, 1, nullptr, 0);
-  Serial.println("智能書架 ready. t=순서 a=전체 o=끄기 i=대기 p=3번보드극성 s N=한개 f N N..=찾기");
+  Serial.println("智能書架 ready. t=순서 a=전체 o=끄기 i=대기 p=3번보드극성 s N=한개 f N N..=찾기 w=Wi-Fi 다시 설정");
 }
 
 void loop() {
