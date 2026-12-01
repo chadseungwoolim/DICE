@@ -32,8 +32,7 @@ export default function AuthGate({ initialError }: { initialError?: string }) {
   return (
     <div className="auth">
       <div className="auth-mark">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo/sign-256.png" alt="Aₖ" width={112} height={112} />
+        A<sub>k</sub>
       </div>
       <p className="auth-sub">번호로 주고받는 초저용량 사진과 영상</p>
       <div className="seg auth-seg">
