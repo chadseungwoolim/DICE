@@ -81,7 +81,7 @@ section.red{background:#ea3d24;color:#fff}.red .sub{color:rgba(255,255,255,.85)}
 <section>
   <div class="wrap c">
     <img class="logo r" src="/me/img/saint-james-school-abe9ccc4.png" alt="Saint James School">
-    <p class="yr r">2015 — 2018</p>
+    <p class="yr r">2014 — 2018</p>
     <h2 class="big r">Montgomery,<br>Alabama.</h2>
     <p class="sub gap r">Saint James School</p>
   </div>
@@ -246,7 +246,9 @@ function tick(){
   el.textContent=text.slice(0,i);
   if(i<text.length){const ch=text[i];i++;setTimeout(tick,ch==='\n'?520:ch==='?'?260:150)}
 }
-setTimeout(tick,600);
+// starts after the full-screen banners are closed (see the banner script below)
+let started=false;
+window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick,600)};
 }
 </script>
 <!-- Aₖ, SHELFWORLD, ORBIT banners: full-screen on arrival (unless hidden for an hour), small in the corner after closing. -->
@@ -331,7 +333,7 @@ setTimeout(tick,600);
   var pop = document.getElementById("ad-pop"), corner = document.getElementById("ad-corner");
   function until() { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } }
   function open() { pop.hidden = false; corner.hidden = true; var a = pop.querySelector("a"); if (a) a.focus(); }
-  function close() { pop.hidden = true; corner.hidden = false; }
+  function close() { pop.hidden = true; corner.hidden = false; if (window.startTypewriter) window.startTypewriter(); }
   document.getElementById("ad-hour").addEventListener("click", function () {
     try { localStorage.setItem(KEY, String(Date.now() + HOUR)); } catch (e) {}
     close();
