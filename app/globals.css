@@ -57,6 +57,7 @@ img, canvas, video { display: block; max-width: 100%; }
 .brand { display: flex; align-items: center; gap: 14px; padding: 0 20px; border-right: 1px solid var(--line); }
 .mark { font-size: 20px; font-weight: 200; letter-spacing: -0.02em; line-height: 1; }
 .mark sub { font-size: 12px; vertical-align: -3px; margin-left: 1px; }
+.mark-logo { display: block; width: 34px; height: 34px; }
 .brand-cap { font-size: 10px; letter-spacing: 0.14em; color: var(--mid); text-transform: uppercase; }
 .nav { display: flex; }
 .nav a {
@@ -230,6 +231,7 @@ table.t tr[data-hl="1"] td { background: var(--faint); }
 /* auth */
 .auth { max-width: 360px; margin: 9vh auto 0; display: flex; flex-direction: column; }
 .auth-mark { font-size: 64px; font-weight: 200; letter-spacing: -0.03em; line-height: 1; text-align: center; }
+.auth-mark img { display: block; width: 112px; height: 112px; margin: 0 auto; }
 .auth-mark sub { font-size: 30px; vertical-align: -8px; }
 .auth-sub { text-align: center; color: var(--mid); font-size: 13px; margin: 12px 0 28px; }
 .auth-seg button { height: 40px; font-size: 12px; letter-spacing: 0.06em; }
