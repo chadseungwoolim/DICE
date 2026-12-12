@@ -258,10 +258,10 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 <style>
 .ad-pop[hidden],.ad-corner[hidden]{display:none!important}
 .ad-pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:12px;padding:12px;background:#000;touch-action:none}
-.ad-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ad-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ad{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   padding:10px 18px 11px;font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:900;line-height:1.1;
-  color:#fff;text-align:center;text-decoration:none;border:3px solid #fff;border-radius:14px;background-size:400% 100%;
+  color:#fff;text-align:center;text-decoration:none;word-break:keep-all;border:3px solid #fff;border-radius:14px;background-size:400% 100%;
   text-shadow:0 0 4px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;-webkit-tap-highlight-color:transparent;
   animation:ad-slide 2.4s linear infinite,ad-pulse .8s ease-in-out infinite,ad-glow 1.6s linear infinite}
 .ad:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -275,6 +275,7 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-sw{background-image:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff00,#00e1ff,#3d5bff,#c400ff,#ff004c)}
 .ad-ob{background-image:linear-gradient(90deg,#0040ff,#007aff,#5ac8fa,#fff,#5ac8fa,#007aff,#0040ff);animation-direction:normal,reverse,normal;animation-name:ad-slide,ad-pulse,ad-glow-blue}
 .ad-ak{background-image:linear-gradient(90deg,#111,#e2350d,#fff,#e2350d,#111,#e2350d,#fff,#111);animation-name:ad-slide,ad-pulse,ad-glow-red}
+.ad-sq{background-image:linear-gradient(90deg,#0a0a0a,#3a1600,#c44d00,#ff6b00,#ff8533,#ff6b00,#c44d00,#3a1600,#0a0a0a);border-color:#ff6b00;animation-name:ad-slide,ad-pulse,ad-glow-orange}
 .ad-rings,.ad-rings::before,.ad-rings::after{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.85);
   transform:translate(-50%,-50%) scale(.2);animation:ad-ring 1.8s ease-out infinite;pointer-events:none}
 .ad-rings::before,.ad-rings::after{content:"";width:100%}
@@ -283,10 +284,12 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-pop .ad{container-type:inline-size;border-width:5px;border-radius:26px;gap:1.4vh;animation-name:ad-slide,ad-pulse-big,ad-glow}
 .ad-pop .ad-ob{animation-name:ad-slide,ad-pulse-big,ad-glow-blue}
 .ad-pop .ad-ak{animation-name:ad-slide,ad-pulse-big,ad-glow-red}
+.ad-pop .ad-sq{animation-name:ad-slide,ad-pulse-big,ad-glow-orange}
 .ad-pop .ad-hot{font-size:clamp(12px,1.4vw,18px);padding:4px 14px}
 .ad-pop .ad-name{font-size:clamp(26px,12cqi,110px);letter-spacing:.03em}
 .ad-pop .ad-ak .ad-name{font-size:clamp(40px,24cqi,180px)}
 .ad-pop .ad-ob .ad-name{font-size:clamp(30px,17cqi,140px)}
+.ad-pop .ad-sq .ad-name{font-size:clamp(30px,17cqi,140px);letter-spacing:-.02em}
 .ad-pop .ad-sub{display:block;font-size:clamp(16px,2vw,30px);letter-spacing:.2em}
 .ad-pop .ad-go{font-size:clamp(18px,2.2vw,34px);margin-top:1vh}
 .ad-actions{display:flex;justify-content:center;gap:10px;flex:none}
@@ -296,8 +299,9 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 /* corner version */
 .ad-corner{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:176px}
+@media (min-width:761px) and (max-width:1180px) and (orientation:landscape){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px),(orientation:portrait) and (max-width:1024px){
-  .ad-grid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+  .ad-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr))}
   .ad-pop .ad{gap:.6vh}
 }
 @media (max-width:560px){
@@ -311,17 +315,19 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 @keyframes ad-pulse-big{0%,100%{transform:scale(.985)}50%{transform:scale(1)}}
 @keyframes ad-glow{0%{box-shadow:0 0 14px 3px #ff004c,0 0 0 3px #000}25%{box-shadow:0 0 14px 3px #ffe600,0 0 0 3px #000}50%{box-shadow:0 0 14px 3px #00e1ff,0 0 0 3px #000}75%{box-shadow:0 0 14px 3px #c400ff,0 0 0 3px #000}100%{box-shadow:0 0 14px 3px #ff004c,0 0 0 3px #000}}
 @keyframes ad-glow-blue{0%,100%{box-shadow:0 0 14px 3px #007aff,0 0 0 3px #000}50%{box-shadow:0 0 18px 5px #5ac8fa,0 0 0 3px #000}}
+@keyframes ad-glow-orange{0%,100%{box-shadow:0 0 14px 3px #c44d00,0 0 0 3px #000}50%{box-shadow:0 0 20px 6px #ff6b00,0 0 0 3px #000}}
 @keyframes ad-glow-red{0%,100%{box-shadow:0 0 14px 3px #e2350d,0 0 0 3px #000}50%{box-shadow:0 0 18px 5px #ff8a00,0 0 0 3px #000}}
 @keyframes ad-ring{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 @keyframes ad-blink{0%{opacity:1}50%{opacity:.15}}
 @keyframes ad-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ad,.ad-hot,.ad-arrow,.ad-rings,.ad-rings::before,.ad-rings::after{animation:none!important}}
 </style>
-<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Ak, SHELFWORLD, ORBIT 들어가기" hidden>
+<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Ak, SHELFWORLD, ORBIT, SQUID 들어가기" hidden>
   <div class="ad-grid">
     <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기: 초저용량 사진과 영상 공유"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-sub">초저용량 사진과 영상</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
     <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기: 3D 도서관"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-sub">智能書架</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
     <a class="ad ad-ob" href="/orbit/index.html" aria-label="ORBIT 들어가기: 음악 플레이어"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-sub">음악 플레이어</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+    <a class="ad ad-sq" href="/squid/index.html" aria-label="SQUID 들어가기: 유튜브 전사와 문서화"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SQUID</span><span class="ad-sub">전사와 문서화</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   </div>
   <div class="ad-actions"><button type="button" id="ad-hour">1시간 동안 안 보기</button><button type="button" id="ad-close">안 보기</button></div>
 </div>
@@ -329,6 +335,7 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
   <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   <a class="ad ad-ob" href="/orbit/index.html" aria-label="ORBIT 들어가기"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+  <a class="ad ad-sq" href="/squid/index.html" aria-label="SQUID 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SQUID</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
 </div>
 <script>
 (function () {
