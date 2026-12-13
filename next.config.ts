@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
             { source: "/orbit", destination: "/orbit/index.html", permanent: false },
             // SQUID is a prebuilt static app in public/squid (same reason).
             { source: "/squid", destination: "/squid/index.html", permanent: false },
+            // BATTERYSIMU: the single-file NCM811-LFP 3D simulation build in public/batterysimu.
+            { source: "/batterysimu", destination: "/batterysimu/index.html", permanent: false },
             // The site moved to seungwoolim.org. Pages on the old address go to the same path there.
             // /api and /models stay on the old address too, because installed app builds still call them.
             {
