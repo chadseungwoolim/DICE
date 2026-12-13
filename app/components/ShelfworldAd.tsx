@@ -30,7 +30,7 @@ function Shelfworld({ big, linkRef }: { big?: boolean; linkRef?: React.Ref<HTMLA
 // ORBIT is a separate prebuilt app in public/orbit, so it needs a full page load (plain <a>).
 function Orbit({ big }: { big?: boolean }) {
   return (
-    <a className={big ? "sw-ad sw-ad-big ob-ad" : "sw-ad ob-ad"} href="/orbit/index.html" aria-label="ORBIT 들어가기: 음악 플레이어로 이동">
+    <a className={big ? "sw-ad sw-ad-big ob-ad" : "sw-ad ob-ad"} href="/orbit" aria-label="ORBIT 들어가기: 음악 플레이어로 이동">
       <span className="ob-rings" aria-hidden="true" />
       <span className="sw-ad-hot" aria-hidden="true">★ NEW ★</span>
       <span className="sw-ad-name">ORBIT</span>

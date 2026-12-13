@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
         async rewrites() {
           return {
             // The site's front page is the personal page in public/me (with banners into Aₖ, SHELFWORLD and ORBIT).
-            beforeFiles: [{ source: "/", destination: "/me/index.html" }],
+            beforeFiles: [
+              { source: "/", destination: "/me/index.html" },
+              // ORBIT, SQUID and BATTERYSIMU are prebuilt static apps in public/<name>; their assets use absolute paths.
+              { source: "/:app(orbit|squid|batterysimu)", destination: "/:app/index.html" },
+            ],
             afterFiles: [],
             fallback: [],
           };
@@ -20,12 +24,8 @@ const nextConfig: NextConfig = {
         async redirects() {
           return [
             { source: "/shelfworld/index.html", destination: "/shelfworld", permanent: false },
-            // ORBIT is a prebuilt static app in public/orbit; its assets are relative to /orbit/index.html.
-            { source: "/orbit", destination: "/orbit/index.html", permanent: false },
-            // SQUID is a prebuilt static app in public/squid (same reason).
-            { source: "/squid", destination: "/squid/index.html", permanent: false },
-            // BATTERYSIMU: the single-file NCM811-LFP 3D simulation build in public/batterysimu.
-            { source: "/batterysimu", destination: "/batterysimu/index.html", permanent: false },
+            // Prebuilt static apps are served at clean addresses (see rewrites); old .../index.html links go there.
+            { source: "/:app(orbit|squid|batterysimu)/index.html", destination: "/:app", permanent: false },
             // The site moved to seungwoolim.org. Pages on the old address go to the same path there.
             // /api and /models stay on the old address too, because installed app builds still call them.
             {
