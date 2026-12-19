@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
             // The site's front page is the personal page in public/me (with banners into Aₖ, SHELFWORLD and ORBIT).
             beforeFiles: [
               { source: "/", destination: "/me/index.html" },
-              // ORBIT, SQUID and BATTERYSIMU are prebuilt static apps in public/<name>; their assets use absolute paths.
-              { source: "/:app(orbit|squid|batterysimu)", destination: "/:app/index.html" },
+              // ORBIT, LIM1 and BATTERYSIMU are prebuilt static apps in public/<name>; their assets use absolute paths.
+              { source: "/:app(orbit|lim1|batterysimu)", destination: "/:app/index.html" },
             ],
             afterFiles: [],
             fallback: [],
@@ -25,7 +25,10 @@ const nextConfig: NextConfig = {
           return [
             { source: "/shelfworld/index.html", destination: "/shelfworld", permanent: false },
             // Prebuilt static apps are served at clean addresses (see rewrites); old .../index.html links go there.
-            { source: "/:app(orbit|squid|batterysimu)/index.html", destination: "/:app", permanent: false },
+            // SQUID was taken off the site; its old addresses go to the front page.
+            { source: "/squid/:path*", destination: "/", permanent: false },
+            { source: "/squid", destination: "/", permanent: false },
+            { source: "/:app(orbit|lim1|batterysimu)/index.html", destination: "/:app", permanent: false },
             // The site moved to seungwoolim.org. Pages on the old address go to the same path there.
             // /api and /models stay on the old address too, because installed app builds still call them.
             {

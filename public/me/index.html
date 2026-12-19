@@ -254,7 +254,7 @@ let started=false;
 window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick,600)};
 }
 </script>
-<!-- Aₖ, SHELFWORLD, ORBIT, SQUID, BATTERYSIMU banners (all square): full-screen on arrival (unless hidden for an hour), small in the corner after closing. -->
+<!-- Aₖ, SHELFWORLD, ORBIT, LIM1, BATTERYSIMU banners (all square): full-screen on arrival (unless hidden for an hour), small in the corner after closing. -->
 <style>
 .ad-pop[hidden],.ad-corner[hidden]{display:none!important}
 .ad-pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:12px;padding:12px;background:#000;touch-action:none}
@@ -278,7 +278,7 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-ob{background-image:linear-gradient(90deg,#0040ff,#007aff,#5ac8fa,#fff,#5ac8fa,#007aff,#0040ff);animation-direction:normal,reverse,normal;animation-name:ad-slide,ad-pulse,ad-glow-blue}
 .ad-ak{background-image:linear-gradient(90deg,#111,#e2350d,#fff,#e2350d,#111,#e2350d,#fff,#111);animation-name:ad-slide,ad-pulse,ad-glow-red}
 .ad-bt{background-image:linear-gradient(90deg,#03140a,#0b3d1c,#00c853,#b6ff3b,#00c853,#0b3d1c,#03140a);border-color:#b6ff3b;animation-name:ad-slide,ad-pulse,ad-glow-green}
-.ad-sq{background-image:linear-gradient(90deg,#0a0a0a,#3a1600,#c44d00,#ff6b00,#ff8533,#ff6b00,#c44d00,#3a1600,#0a0a0a);border-color:#ff6b00;animation-name:ad-slide,ad-pulse,ad-glow-orange}
+.ad-lm{background-image:linear-gradient(90deg,#fff,#ffe1c4,#ff641b,#b43d00,#ff641b,#ffe1c4,#fff);border-color:#ff641b;animation-name:ad-slide,ad-pulse,ad-glow-orange}
 .ad-rings,.ad-rings::before,.ad-rings::after{position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.85);
   transform:translate(-50%,-50%) scale(.2);animation:ad-ring 1.8s ease-out infinite;pointer-events:none}
 .ad-rings::before,.ad-rings::after{content:"";width:100%}
@@ -287,13 +287,13 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-pop .ad{container-type:size;border-width:5px;border-radius:26px;gap:min(1.4vh,3cqh);padding:min(10px,4cqh) 18px;animation-name:ad-slide,ad-pulse-big,ad-glow}
 .ad-pop .ad-ob{animation-name:ad-slide,ad-pulse-big,ad-glow-blue}
 .ad-pop .ad-ak{animation-name:ad-slide,ad-pulse-big,ad-glow-red}
-.ad-pop .ad-sq{animation-name:ad-slide,ad-pulse-big,ad-glow-orange}
+.ad-pop .ad-lm{animation-name:ad-slide,ad-pulse-big,ad-glow-orange}
 .ad-pop .ad-bt{animation-name:ad-slide,ad-pulse-big,ad-glow-green}
 .ad-pop .ad-hot{font-size:clamp(9px,min(1.4vw,7cqh),18px);padding:.3em 1.1em;line-height:1.2}
 .ad-pop .ad-name{font-size:clamp(18px,min(12cqi,30cqh),110px);letter-spacing:.03em;line-height:1}
 .ad-pop .ad-ak .ad-name{font-size:clamp(24px,min(24cqi,38cqh),180px)}
 .ad-pop .ad-ob .ad-name{font-size:clamp(20px,min(17cqi,36cqh),140px)}
-.ad-pop .ad-sq .ad-name{font-size:clamp(20px,min(17cqi,36cqh),140px);letter-spacing:-.02em}
+.ad-pop .ad-lm .ad-name{font-size:clamp(24px,min(22cqi,40cqh),170px);letter-spacing:-.04em}
 .ad-pop .ad-bt .ad-name{font-size:clamp(16px,min(15cqi,22cqh),120px);letter-spacing:0;line-height:.95}
 .ad-pop .ad-sub{display:block;font-size:clamp(10px,min(2vw,9cqh,6.5cqi),30px);letter-spacing:.2em;line-height:1.2}
 .ad-pop .ad-go{font-size:clamp(11px,min(2.2vw,10cqh),34px);margin-top:min(1vh,1.5cqh);line-height:1.2}
@@ -307,7 +307,7 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 .ad-corner .ad{container-type:size;width:96px;height:96px;padding:6px;gap:3px;border-radius:16px}
 .ad-corner .ad-hot{display:none}
 .ad-corner .ad-name{font-size:min(14cqi,22px);letter-spacing:0;line-height:1}
-.ad-corner .ad-ak .ad-name{font-size:30cqi}.ad-corner .ad-ob .ad-name,.ad-corner .ad-sq .ad-name{font-size:19cqi}
+.ad-corner .ad-ak .ad-name{font-size:30cqi}.ad-corner .ad-ob .ad-name{font-size:19cqi}.ad-corner .ad-lm .ad-name{font-size:24cqi}
 .ad-corner .ad-bt .ad-name{font-size:17cqi}
 .ad-corner .ad-go{font-size:min(11cqi,11px)}
 /* three per row on tablets and short landscape screens, two per row on phones */
@@ -337,12 +337,12 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
 @keyframes ad-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.ad,.ad-hot,.ad-arrow,.ad-rings,.ad-rings::before,.ad-rings::after{animation:none!important}}
 </style>
-<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Ak, SHELFWORLD, ORBIT, SQUID, BATTERYSIMU 들어가기" hidden>
+<div class="ad-pop" id="ad-pop" role="dialog" aria-modal="true" aria-label="Ak, SHELFWORLD, ORBIT, LIM1, BATTERYSIMU 들어가기" hidden>
   <div class="ad-grid">
     <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기: 초저용량 사진과 영상 공유"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-sub">초저용량 사진과 영상</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
     <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기: 3D 도서관"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-sub">智能書架</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
     <a class="ad ad-ob" href="/orbit" aria-label="ORBIT 들어가기: 음악 플레이어"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-sub">음악 플레이어</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
-    <a class="ad ad-sq" href="/squid" aria-label="SQUID 들어가기: 유튜브 전사와 문서화"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SQUID</span><span class="ad-sub">전사와 문서화</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+    <a class="ad ad-lm" href="/lim1" aria-label="LIM1 들어가기: 한국어 AI 베타"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">LIM1</span><span class="ad-sub">한국어 AI (beta)</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
     <a class="ad ad-bt" href="/batterysimu" aria-label="BATTERYSIMU 들어가기: NCM811-LFP 혼합 양극 3D 시뮬레이션"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">BATTERY<br>SIMU</span><span class="ad-sub">NCM811–LFP 3D</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   </div>
   <div class="ad-actions"><button type="button" id="ad-hour">1시간 동안 안 보기</button><button type="button" id="ad-close">안 보기</button></div>
@@ -351,7 +351,7 @@ window.startTypewriter=function(){if(started)return;started=true;setTimeout(tick
   <a class="ad ad-ak" href="/ak" aria-label="Ak 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">A<sub>k</sub></span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   <a class="ad ad-sw" href="/shelfworld" aria-label="SHELFWORLD 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SHELFWORLD</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   <a class="ad ad-ob" href="/orbit" aria-label="ORBIT 들어가기"><span class="ad-rings" aria-hidden="true"></span><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">ORBIT</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
-  <a class="ad ad-sq" href="/squid" aria-label="SQUID 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">SQUID</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
+  <a class="ad ad-lm" href="/lim1" aria-label="LIM1 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">LIM1</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
   <a class="ad ad-bt" href="/batterysimu" aria-label="BATTERYSIMU 들어가기"><span class="ad-hot" aria-hidden="true">★ NEW ★</span><span class="ad-name">BATTERY<br>SIMU</span><span class="ad-go">들어가기 <span class="ad-arrow" aria-hidden="true">▶▶</span></span></a>
 </div>
 <script>

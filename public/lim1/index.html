@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff">
+<title>LIM1 (beta)</title>
+<link rel="stylesheet" href="/lim1/style.css">
+<link rel="icon" href="/favicon.ico?v=3" sizes="any">
+<style>/* added on seungwoolim.org: the SL logo goes back to the front page */
+.sl-home{display:flex;align-items:center;margin-right:14px;padding-right:14px;border-right:1px solid #e6e6e6;height:34px}.sl-home img{display:block;width:31px;height:27px}
+header>.sl-wrap{display:flex;align-items:center}</style>
+</head>
+<body>
+<header>
+<div class="sl-wrap"><a class="sl-home" href="/" aria-label="임승우 소개 페이지로"><img src="/logo/sl-64.png" alt="SL" width="31" height="27"></a><button id="brand" aria-label="시작 인사 다시 보기"><svg viewBox="0 0 36 36" aria-hidden="true"><path stroke="#ff641b" stroke-width="6" d="M18 0v36M0 18h36M5.27 5.27l25.46 25.46M30.73 5.27L5.27 30.73"/></svg>LIM1<sup>(beta)</sup></button></div>
+<div class="tools">
+<button id="sound" title="효과음" aria-label="효과음" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="motion" title="애니메이션 켜기·끄기" aria-label="애니메이션" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="on" d="M8 5v14M16 5v14" stroke-width="3.4"/><path class="mute" d="M7 5v14l12-7Z"/></svg></button>
+</div></header>
+<main id="stage" aria-hidden="true"><div id="type"></div></main>
+<div id="transport"><button id="replay" title="다시 재생" aria-label="다시 재생"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><span id="num">00</span><span id="rail"><i></i></span><span id="total">01</span></div>
+<section id="chat" aria-label="대화창">
+<div class="bar"><strong><i></i>LIM1</strong>
+<div class="tools">
+<button id="expand" aria-label="대화창 확대" title="크기 전환"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m10 10v6h-6M4 4l6 6m10 10-6-6"/></svg></button>
+<button id="clear" aria-label="대화 지우기" title="대화 지우기"><svg viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></svg></button>
+</div></div>
+<div id="log" role="log" aria-live="polite"></div>
+<div id="empty"><b>무엇이 궁금하세요?</b><div><button>LIM은 뭐야?</button><button>누가 만들었어?</button></div></div>
+<form><textarea rows="1" maxlength="500" id="input" aria-label="LIM에게 물어보기" placeholder="LIM에게 물어보기"></textarea><button id="send" aria-label="보내기" disabled><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+</section>
+<script src="/lim1/weights.js"></script><script src="/lim1/engine.js"></script><script src="/lim1/app.js"></script>
+</body></html>
